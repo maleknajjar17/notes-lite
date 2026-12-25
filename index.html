@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><title>Notes</title>
 <style>
-body{font-family:-apple-system,Arial;margin:0;background:#0f1419;color:#e8eaed}
+*{box-sizing:border-box}body{font-family:-apple-system,Arial;margin:0;background:#0f1419;color:#e8eaed}
 main{max-width:640px;margin:auto;padding:14px}
 .card{background:#1a2230;border-radius:14px;padding:14px;margin:12px 0}
 h1{font-size:20px}h2{font-size:15px;margin:0 0 8px;color:#9fb3c8}
@@ -15,9 +15,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px;text-
 <div class="card"><h2>Net savings (JOD)</h2><div class="big" id="net">0</div>
 <small id="brk"></small></div>
 
-<div class="card"><h2>Gold price (24k, JOD per gram)</h2>
-<input id="p24" type="number" step="0.01" style="width:110px"> <button onclick="savePrice()">Save</button>
-<button class="g" onclick="fetchLive()">Fetch live</button><br><small id="pinfo"></small></div>
+<div class="card"><h2>Selling prices (what a shop pays you, JOD per gram)</h2>
+<input id="p24" type="number" step="0.01" style="width:80px"> 24k
+<input id="p21" type="number" step="0.01" style="width:80px"> 21k
+<input id="p18" type="number" step="0.01" style="width:80px"> 18k<br>
+<button onclick="savePrice()">Save</button> <button class="g" onclick="fetchLive()">Fetch live</button><br><small id="pinfo"></small><br>
+<small>Source: <a href="https://goldpricejo.com" style="color:#9fb3c8">GoldPrice JO</a> (indicative, jeweller buy prices)</small></div>
 
 <div class="card"><h2>Gold holdings</h2><table id="gt"></table>
 <select id="gtype"><option value="oz|24">Ounce (24k)</option><option value="lira|8|21">English lira (8g 21k)</option><option value="lira|7|21">Rashadi lira (7g 21k)</option><option value="g|1|21">Gram 21k</option><option value="g|1|24">Gram 24k</option><option value="g|1|18">Gram 18k</option></select>
@@ -28,7 +31,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px;text-
 <select id="ck"><option value="1">Asset (+)</option><option value="-1">Debt (−)</option></select><button onclick="addCash()">Add</button></div>
 
 <div class="card"><h2>Add expense</h2>
-<textarea id="msg" rows="3" style="width:95%" placeholder="Paste a bank SMS here, or type amount + place"></textarea><br>
+<textarea id="msg" rows="3" style="width:100%" placeholder="Paste a bank SMS here, or type amount + place"></textarea><br>
 <button onclick="parseAdd()">Add from text</button><br><small id="pr"></small></div>
 
 <div class="card"><h2>Expenses</h2><table id="et"></table>
@@ -54,26 +57,27 @@ async function unlock(){le.textContent='';let fails=+localStorage.getItem('nf')|
  if(!V){if(p.length<10||!/[a-z]/i.test(p)||!/\d/.test(p)||!/[^a-z0-9]/i.test(p)){le.textContent='Too weak: 10+ chars with letters, numbers and a symbol.';return}
   if(p!==pw2.value){le.textContent='Passcodes do not match.';return}
   let salt=crypto.getRandomValues(new Uint8Array(16));V={salt:b64(salt)};K=await key(p,salt);
-  S={p24:82.43,gold:[],cash:[],exp:[]};await persist()}
+  S={pr:{24:84.48,22:76.09,21:71.70,18:61.66},gold:[],cash:[],exp:[]};await persist()}
  else{try{K=await key(p,ub(V.salt));S=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(V.iv)},K,ub(V.d))))}
   catch(e){localStorage.setItem('nf',fails+1);le.textContent='Wrong passcode.';return}}
+ if(!S.pr){let b=S.p24||82.43;S.pr={24:b,22:b*22/24,21:b*21/24,18:b*18/24}}
  localStorage.setItem('nf',0);lock.style.display='none';
  let pend=JSON.parse(sessionStorage.getItem('pend')||'[]');sessionStorage.removeItem('pend');pend.forEach(t=>add(t));draw();arm()}
 function arm(){clearTimeout(idle);idle=setTimeout(()=>location.reload(),120000)}
 ['click','keydown','touchstart'].forEach(e=>addEventListener(e,()=>K&&arm()));
 const f=x=>x.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
-const gv=h=>h.q*h.g*S.p24*h.k/24;
+const gv=h=>h.q*h.g*(S.pr[h.k]||S.p24*h.k/24);
 function draw(){
  let g=S.gold.reduce((a,h)=>a+gv(h),0),c=S.cash.reduce((a,x)=>a+x.a*x.s,0);
  net.textContent=f(g+c);net.className='big'+(g+c<0?' neg':'');
- brk.textContent=`Gold ${f(g)} + cash/card ${f(c)}`;p24.value=S.p24;
+ brk.textContent=`Gold ${f(g)} + cash/card ${f(c)}`;p24.value=S.pr[24];p21.value=S.pr[21];p18.value=S.pr[18];
  gt.innerHTML=S.gold.map((h,i)=>`<tr><td>${h.n}</td><td>${h.q}</td><td class=r>${f(gv(h))}</td><td><a onclick="S.gold.splice(${i},1);save()">✕</a></td></tr>`).join('');
  ct.innerHTML=S.cash.map((x,i)=>`<tr><td>${x.n}</td><td class="r ${x.s<0?'neg':''}">${x.s<0?'−':''}${f(x.a)}</td><td><a onclick="S.cash.splice(${i},1);save()">✕</a></td></tr>`).join('');
  et.innerHTML='<tr><th>When</th><th>What</th><th class=r>JOD</th></tr>'+S.exp.slice().reverse().slice(0,50).map(e=>`<tr><td>${e.d}</td><td>${e.m}</td><td class="r neg">−${f(e.a)}</td></tr>`).join('');
 }
-function savePrice(){S.p24=+p24.value;S.t=new Date().toLocaleString();save();pinfo.textContent='Saved '+S.t}
+function savePrice(){S.pr[24]=+p24.value;S.pr[21]=+p21.value;S.pr[18]=+p18.value;S.pr[22]=S.pr[22]||S.pr[24]*22/24;S.t=new Date().toLocaleString();save();pinfo.textContent='Saved '+S.t}
 async function fetchLive(){try{let d=await (await fetch('https://goldpricejo.com/api/v1/prices')).json();
- let v=d.local&&d.local.buy&&d.local.buy['24'];if(!v)throw 0;S.p24=+v;S.t=new Date().toLocaleString();save();pinfo.textContent='Live (shop buy) '+S.t+' – source: GoldPrice JO'}catch(e){pinfo.textContent='Live fetch failed – type the price manually.'}}
+ let b=d.local&&d.local.buy;if(!b||!b['24']||!b['21'])throw 0;[24,22,21,18].forEach(k=>{if(b[k])S.pr[k]=+b[k]});S.t=new Date().toLocaleString();save();pinfo.textContent='Live shop buy prices '+S.t}catch(e){pinfo.textContent='Live fetch failed - type the prices manually.'}}
 function addGold(){let t=gtype.value.split('|'),q=+gqty.value;if(!q)return;let h;
  if(t[0]=='oz')h={n:'Gold ounce',q,unit:'oz',k:24,g:OZ};else if(t[0]=='lira')h={n:(t[1]==8?'English':'Rashadi')+' lira',q,unit:'lira',k:21,g:+t[1]};else h={n:'Gram '+t[2]+'k',q,unit:'g',k:+t[2],g:1};
  S.gold.push(h);gqty.value='';save()}
