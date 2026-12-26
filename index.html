@@ -29,7 +29,7 @@ small{color:#8a99a8;display:block;margin-top:6px}small a{color:#9fb3c8}
 .hint{background:#1e3a8a;color:#dbeafe;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;background:#0d1426;border-top:1px solid #243049;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
 nav button{background:transparent;color:#8a99a8;min-height:44px;font-size:13px;padding:6px}nav button.on{background:#1d2a47;color:#fff}
-.hide .big,.hide .v,.hide .sum span+span,.hide .kv b,.hide .kv span+span,.hide #chg,.hide svg,.hide .stack,.hide .bar,.hide #goalbar small,.hide #bt small,.hide #sal small,.hide .item small.pos,.hide .item small.neg{filter:blur(9px)}
+.hide .big,.hide .v,.hide .sum span+span,.hide .kv b,.hide .kv span+span,.hide #chg,.hide svg,.hide .stack,.hide .bar,.hide #goalbar small,.hide #bt small,.hide #sal small,.hide .item small.pos,.hide .item small.neg,.hide input:not([type=password]),.hide textarea,.hide #pr,.hide #ubm,.hide #mvm,.hide #et .n{filter:blur(9px)}
 </style></head><body><main>
 <div class="row" style="align-items:center"><div style="flex:1"><h1>Notes</h1><small id="today" style="margin-top:2px"></small></div><button class="g" style="flex:0 0 64px" onclick="tog()">&#128065;</button></div>
 <div id="warn"></div>
@@ -53,18 +53,25 @@ nav button{background:transparent;color:#8a99a8;min-height:44px;font-size:13px;p
 <h2 style="margin-top:18px">Spending abroad</h2><div id="fxr"></div></div>
 
 <div class="card t-money"><h2>Accounts</h2><div id="acct"></div>
-<small>Tap an amount to set it to your real bank balance. Every change is logged in Activity.</small></div>
+<small>Tap an amount to correct it, or use Update balances below. Every change is logged in Activity.</small></div>
+
+<div class="card t-money"><h2>Update balances</h2>
+<div class="row"><div><label>Ettihad (JOD)</label><input id="ubj" type="number" inputmode="decimal" step="0.001"></div><div><label>SAR card (SAR)</label><input id="ubs" type="number" inputmode="decimal" step="0.01"></div></div>
+<div class="row"><div><label>Credit card available (JOD)</label><input id="ubc" type="number" inputmode="decimal" step="0.001"></div><div><label>Card limit (JOD)</label><input id="ubl" type="number" inputmode="decimal" step="0.001"></div></div>
+<div class="row"><button onclick="saveBal()">Save balances</button></div>
+<small id="ubm">Type what your bank shows. The credit card box takes the available balance, and the app works out what you owe.</small></div>
+
+<div class="card t-money"><h2>Move money</h2>
+<div class="row"><div><label>From</label><select id="mvf" onchange="mvLab()"><option value="jod">Ettihad JOD</option><option value="sar">SAR card</option></select></div><div><label>To</label><select id="mvt" onchange="mvLab()"><option value="sar">SAR card</option><option value="jod">Ettihad JOD</option><option value="cc">Credit card (pay it)</option></select></div></div>
+<div class="row"><div><label id="mvl1">Amount leaving</label><input id="mvo" type="number" inputmode="decimal" step="0.001"></div><div><label id="mvl2">Amount arriving</label><input id="mvi" type="number" inputmode="decimal" step="0.001" placeholder="optional"></div></div>
+<div class="row"><button onclick="moveMoney()">Move</button></div>
+<small id="mvm">If you leave Amount arriving empty, the app estimates it at about 0.19 JOD per SAR. Type the real figure when you know it.</small></div>
 
 <div class="card t-money"><h2>Add from bank text</h2>
 <textarea id="msg" rows="3" placeholder="Paste a bank SMS here"></textarea>
 <div class="row"><button onclick="parseAdd()">Add from text</button></div><small id="pr"></small></div>
 
-<div class="card t-money"><h2>Top up SAR card</h2>
-<div class="row"><input id="tj" type="number" inputmode="decimal" step="0.001" placeholder="JOD taken from Ettihad"><input id="ts" type="number" inputmode="decimal" step="0.01" placeholder="SAR received"></div>
-<div class="row"><button onclick="topup()">Move money to SAR card</button></div></div>
-
-<div class="card t-money"><h2>Credit card</h2><div id="cardInfo"></div>
-<div class="row"><input id="lim" type="number" inputmode="decimal" placeholder="Card limit (JOD)" onchange="S.lim=+this.value;save()"></div></div>
+<div class="card t-money"><h2>Credit card</h2><div id="cardInfo"></div></div>
 
 <div class="card t-money"><h2>Last salary</h2><div id="sal"></div></div>
 
@@ -101,14 +108,14 @@ nav button{background:transparent;color:#8a99a8;min-height:44px;font-size:13px;p
 <small>Credit card payment: comes off Ettihad JOD and lowers Credit card owed.</small>
 <small>Salary or credit: added to Ettihad JOD.</small>
 <small>Anything else is refused and changes nothing.</small></div>
-<small style="text-align:center">Notes v3.2 &middot; 26 Dec 2026</small>
+<small style="text-align:center">Notes v3.3 &middot; 26 Dec 2026</small>
 </main>
 <nav id="nav"><button data-t="home" onclick="tab('home')">Home</button><button data-t="money" onclick="tab('money')">Money</button><button data-t="gold" onclick="tab('gold')">Gold</button><button data-t="act" onclick="tab('act')">Activity</button></nav>
 <div id="lock" style="position:fixed;inset:0;background:#0b1020;z-index:9;padding:24px;display:none"><h1>&#128274; Notes</h1>
 <p id="lt"></p><div class="row" id="unrow"><input id="un" placeholder="Username" autocapitalize="none" autocorrect="off" autocomplete="off"></div><div class="row"><input id="pw" type="password" placeholder="Passcode"></div><div class="row"><input id="pw2" type="password" placeholder="Repeat passcode" style="display:none"></div>
 <div class="row"><button onclick="unlock()">Open</button></div><p id="le" class="neg"></p>
 <div class="row"><button class="g" onclick="rf.click()">Restore from backup file</button></div>
-<div class="row" id="rstrow"><button class="g" onclick="reset0()">Start from zero (erase data on this phone)</button></div><small>Notes v3.2 &middot; 26 Dec 2026</small></div><script>
+<div class="row" id="rstrow"><button class="g" onclick="reset0()">Start from zero (erase data on this phone)</button></div><small>Notes v3.3 &middot; 26 Dec 2026</small></div><script>
 const OZ=31.1035,enc=new TextEncoder(),dec=new TextDecoder(),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let S=null,K=null,V=JSON.parse(localStorage.getItem('nt')||'null'),idle;
 const r3=x=>Math.round(x*1000)/1000,now=()=>new Date().toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'});
@@ -155,7 +162,7 @@ const cat=m=>{for(const[c,r]of CATS)if(r.test(m))return c;return 'Other'};
 const inM=e=>{let d=e.ts?new Date(e.ts):new Date(),n=new Date();return d.getMonth()==n.getMonth()&&d.getFullYear()==n.getFullYear()};
 const spend=e=>e.k=='cc'||e.k=='sar'||e.k=='jod';
 const LB={jod:'Ettihad JOD',sar:'SAR card',cc:'Credit card',pay:'Ettihad \u2192 Credit card',i:'Ettihad JOD',t:'Ettihad \u2192 SAR card'};
-const sgn=e=>e.k=='i'?['+','pos']:e.k=='x'?(e.sg>0?['+','pos']:['\u2212','neg']):(e.k=='t'||e.k=='pay')?['','']:['\u2212','neg'];
+const sgn=e=>e.k=='i'?['+','pos']:e.k=='x'?(e.sg>0?['+','pos']:['\u2212','neg']):(e.k=='t'||e.k=='pay'||e.k=='m')?['','']:['\u2212','neg'];
 const COL=['#60a5fa','#4ade80','#fbbf24','#f472b6','#a78bfa','#fb923c','#2dd4bf'];
 const fd=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 const tm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
@@ -180,7 +187,7 @@ function draw(){
  pinfo.textContent=S.t?'Prices updated '+S.t:'';
  bk.textContent=S.bk?'Last backup: '+S.bk:'No backup yet - tap Save backup';
  let w='';
- if(!S.exp.length&&!S.jod&&!S.sar&&!S.cc)w+='<div class="hint">Start here: open the Money tab and tap each amount under Accounts to type your real bank balance. Then set your card limit and add your gold.</div>';
+ if(!S.exp.length&&!S.jod&&!S.sar&&!S.cc)w+='<div class="hint">Start here: open the Money tab and fill in Update balances with your real bank balances. Then add your gold.</div>';
  if(!S.bkt||Date.now()-S.bkt>7*864e5)w+='<div class="warn">No backup in the last 7 days. Open the Activity tab and tap Save backup.</div>';
  warn.innerHTML=w;
  snap(n);
@@ -198,7 +205,7 @@ function draw(){
   `<div class="item"><span class="n">&#128179; SAR card<small class="pos">about ${f(S.sar*R.other.SAR)} JOD</small></span><span class="v" onclick="edit('sar')">${f(S.sar)} SAR</span></div>`+
   `<div class="item"><span class="n">&#128179; Credit card (you owe)</span><span class="v neg" onclick="edit('cc')">${S.cc?'\u2212':''}${f(S.cc)}</span></div>`+(lastE?`<small>Last change: ${fdt(lastE)}</small>`:'');
  let used=S.cc;
- cardInfo.innerHTML=S.lim?`<div class="kv"><span>Used</span><b>${f(used)} of ${f(S.lim)}</b></div>`+bar(used/S.lim*100)+`<div class="kv"><span>Available</span><b class="pos">${f(S.lim-used)}</b></div>`+(S.cb!=null?(Math.abs(S.lim-S.cb-used)<0.05?'<small class="pos">Matches your bank</small>':`<small class="neg">Bank says ${f(S.cb)} available. The app differs by ${f(Math.abs(S.lim-S.cb-used))}</small>`):''):'<small>Enter your card limit below</small>';
+ cardInfo.innerHTML=S.lim?`<div class="kv"><span>Used</span><b>${f(used)} of ${f(S.lim)}</b></div>`+bar(used/S.lim*100)+`<div class="kv"><span>Available</span><b class="pos">${f(S.lim-used)}</b></div>`+(S.cb!=null?(Math.abs(S.lim-S.cb-used)<0.05?'<small class="pos">Matches your bank</small>':`<small class="neg">Bank says ${f(S.cb)} available. The app differs by ${f(Math.abs(S.lim-S.cb-used))}</small>`):''):'<small>Set your card limit under Update balances</small>';
  mt.textContent='This month - '+new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'});
  let mx=S.exp.filter(e=>inM(e)&&spend(e)),tot=mx.reduce((a,e)=>a+e.a,0);
  bt.innerHTML=S.bud?`<div class="kv"><span>Spent this month</span><b>${f(tot)} / ${f(S.bud)}</b></div>`+bar(tot/S.bud*100)+`<small>${tot>S.bud?'Over budget by '+f(tot-S.bud):f(S.bud-tot)+' left'+(tot>=S.bud*.8?' - careful, over 80%':'')}</small>`:`<small>Spent this month: ${f(tot)}. Set a budget below.</small>`;
@@ -215,7 +222,8 @@ function draw(){
  if(si<0)sal.innerHTML='<small>Paste your salary text to see this</small>';
  else{let s0=S.exp[si],pays=S.exp.slice(si+1).filter(e=>e.k=='pay').reduce((a,e)=>a+e.a,0);
   sal.innerHTML=`<div class="kv"><span>Salary</span><b class="pos">+${f(s0.a)}</b></div><div class="kv"><span>Card paid since</span><b class="neg">\u2212${f(pays)}</b></div><div class="kv"><span>Left from salary</span><b>${f(s0.a-pays)}</b></div><small>${fdt(s0.ts)}</small>`}
- if(document.activeElement!==bud)bud.value=S.bud||'';if(document.activeElement!==lim)lim.value=S.lim||'';if(document.activeElement!==goal)goal.value=S.goal||'';
+ if(document.activeElement!==bud)bud.value=S.bud||'';if(document.activeElement!==goal)goal.value=S.goal||'';
+ if(![ubj,ubs,ubc,ubl].includes(document.activeElement)){ubj.value=S.jod;ubs.value=S.sar;ubl.value=S.lim||'';ubc.value=S.lim?r3(S.lim-S.cc):'';ubc.dataset.p=ubc.value}
  gstack.innerHTML=S.gold.length?stack(S.gold.map((h,i)=>({l:h.n+' \u00d7 '+h.q,v:gv(h),c:COL[i%COL.length]}))):'';
  gt.innerHTML=S.gold.map((h,i)=>{let pl=h.cost?gv(h)-h.cost:null;return `<div class="item"><span class="n">${h.n}${pl!=null?`<small class="${pl>=0?'pos':'neg'}">Cost ${f(h.cost)} \u00b7 ${pl>=0?'+':'\u2212'}${f(Math.abs(pl))}</small>`:''}</span><span class="q">\u00d7 ${h.q}</span><span class="v">${f(gv(h))}</span><a onclick="S.gold.splice(${i},1);save()">\u2715</a></div>`}).join('')||'<small>No gold added yet</small>';
  let q=(flt.value||'').toLowerCase(),dsum={},last='',html='';
@@ -230,10 +238,29 @@ function edit(w){const N={jod:'Ettihad (JOD)',sar:'SAR card (SAR)',cc:'Credit ca
  let v=prompt('Real balance for '+N[w]+':',S[w]);if(v===null)return;v=r3(+v);if(isNaN(v)||v<0)return;let d=r3(v-S[w]);if(!d)return;
  let u={jod:0,sar:0,cc:0};u[w]=d;apply(u);
  S.exp.push({id:'x'+Date.now(),k:'x',a:Math.abs(d),sg:d>0?1:-1,u,ts:Date.now(),m:'Balance set: '+N[w]+' = '+f(v),d:now(),t:N[w]});save()}
-function topup(){let j=+tj.value,s=+ts.value;if(!(j>0&&s>0))return;
- if(S.jod<j&&!confirm('Ettihad JOD is only '+f(S.jod)+'. Continue?'))return;
- let u={jod:-r3(j),sar:r3(s),cc:0};apply(u);
- S.exp.push({id:'t'+Date.now(),k:'t',a:j,fc:'SAR',fa:s,u,ts:Date.now(),m:'Top-up SAR card (SAR '+s+')',d:now()});tj.value=ts.value='';save()}
+function saveBal(){const say=(m,bad)=>{ubm.className=bad?'neg':'pos';ubm.textContent=m};
+ let nj=ubj.value===''?S.jod:r3(+ubj.value),ns=ubs.value===''?S.sar:r3(+ubs.value),nl=ubl.value===''?(S.lim||0):r3(+ubl.value),ncc=S.cc,av=null;
+ if([nj,ns,nl].some(x=>isNaN(x)||x<0)){say('Numbers only, please. Nothing changed.',1);return}
+ if(ubc.value!==''&&ubc.value!==ubc.dataset.p){av=r3(+ubc.value);if(isNaN(av)||av<0){say('Numbers only, please. Nothing changed.',1);return}
+  if(!nl){say('Type your card limit too, so I can work out what you owe. Nothing changed.',1);return}
+  ncc=r3(nl-av);if(ncc<0){say('Available is higher than the limit. Check the numbers. Nothing changed.',1);return}}
+ S.lim=nl;if(av!=null)S.cb=av;
+ let ch=[];
+ [['jod',nj,'Ettihad (JOD)'],['sar',ns,'SAR card (SAR)'],['cc',ncc,'Credit card owed (JOD)']].forEach(([k,v,n])=>{let d=r3(v-S[k]);if(d){let u={jod:0,sar:0,cc:0};u[k]=d;apply(u);S.exp.push({id:'x'+Date.now()+k,k:'x',a:Math.abs(d),sg:d>0?1:-1,u,ts:Date.now(),m:'Balance set: '+n+' = '+f(v),d:now(),t:n});ch.push(n)}});
+ save();say(ch.length?'Saved: '+ch.join(', ')+'.':'Saved. No balance changed.')}
+function mvLab(){let c1=mvf.value=='sar'?'SAR':'JOD',c2=mvt.value=='sar'?'SAR':'JOD';mvl1.textContent='Amount leaving ('+c1+')';mvl2.textContent='Amount arriving ('+c2+')'}
+function moveMoney(){const say=(m,bad)=>{mvm.className=bad?'neg':'pos';mvm.textContent=m};
+ let a=mvf.value,b=mvt.value,o=r3(+mvo.value),i=r3(+mvi.value),ca=a=='sar'?'SAR':'JOD',cb=b=='sar'?'SAR':'JOD',est=false;
+ const NM={jod:'Ettihad JOD',sar:'SAR card',cc:'Credit card'};
+ if(a==b){say('Choose two different accounts. Nothing changed.',1);return}
+ if(!(o>0)){say('Type the amount leaving. Nothing changed.',1);return}
+ if(!(i>0)){if(ca==cb)i=o;else{i=r3(ca=='SAR'?o*R.other.SAR:o/R.other.SAR);est=true}}
+ if(b=='cc'&&i>S.cc+0.005){say('You owe only '+f(S.cc)+' on the credit card. Type that or less. Nothing changed.',1);return}
+ if(S[a]<o&&!confirm(NM[a]+' shows only '+f(S[a])+'. Move anyway?'))return;
+ let u={jod:0,sar:0,cc:0};u[a]=-o;if(b=='cc')u.cc=-i;else u[b]=i;
+ apply(u);
+ S.exp.push({id:'m'+Date.now(),k:'m',a:ca=='JOD'?o:(cb=='JOD'?i:r3(o*R.other.SAR)),u,ts:Date.now(),m:'Moved '+f(o)+' '+ca+' to '+NM[b]+' ('+f(i)+' '+cb+(est?', estimated rate':'')+')',d:now(),t:NM[a]+' \u2192 '+NM[b]});
+ mvo.value=mvi.value='';save();say('Moved. '+f(o)+' '+ca+' left '+NM[a]+', '+f(i)+' '+cb+' reached '+NM[b]+(est?' (estimated rate; use Update balances if your bank shows different).':'.'))}
 function savePrice(){S.pr[24]=+p24.value;S.pr[21]=+p21.value;S.pr[18]=+p18.value;S.pr[22]=S.pr[22]||S.pr[24]*22/24;S.t=new Date().toLocaleString('en-GB');save()}
 async function fetchLive(){try{let d=await (await fetch('https://goldpricejo.com/api/v1/prices')).json();
  let b=d.local&&d.local.buy;if(!b||!b['24']||!b['21'])throw 0;[24,22,21,18].forEach(k=>{if(b[k])S.pr[k]=+b[k]});S.t=new Date().toLocaleString('en-GB');save()}catch(e){pinfo.textContent='Live fetch failed - type the prices manually.'}}
@@ -298,7 +325,7 @@ rf.onchange=async()=>{let fl=rf.files[0];if(!fl)return;try{let t=await fl.text()
  if(V&&!confirm('Replace the data on this phone with this backup?')){rf.value='';return}
  localStorage.setItem('nt',t);localStorage.setItem('nf',0);location.reload()}catch(e){alert('This is not a valid backup file.');rf.value=''}};
 if(localStorage.getItem('hide')=='1')document.body.classList.add('hide');
-tab(localStorage.getItem('tab')||'home');
+tab(localStorage.getItem('tab')||'home');mvLab();
 let mh=location.hash.match(/msg=(.*)/);
 if(mh){let t=decodeURIComponent(mh[1]);history.replaceState({},'',location.pathname);
  let p=JSON.parse(sessionStorage.getItem('pend')||'[]');p.push(t);sessionStorage.setItem('pend',JSON.stringify(p))}
