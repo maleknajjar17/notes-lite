@@ -142,9 +142,8 @@ function draw(){
  daily.innerHTML=tot?`<svg viewBox="0 0 300 60" width="100%" height="70" preserveAspectRatio="none">${dv.map((v,i)=>`<rect x="${(i*300/dn+1).toFixed(1)}" y="${(58-v/mxv*56).toFixed(1)}" width="${Math.max(1,300/dn-2).toFixed(1)}" height="${(v/mxv*56).toFixed(1)}" fill="#60a5fa"/>`).join('')}</svg>`:'<small>The graph appears after your first spending this month</small>';
  let cs={};mx.forEach(e=>{let k=e.c||cat(e.m);cs[k]=(cs[k]||0)+e.a});
  ctg.innerHTML=Object.entries(cs).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="kv"><span>${k}</span><span class="v">${f(v)}</span></div>`+bar(tot?v/tot*100:0)).join('')||'<small>No spending this month yet</small>';
- let fx=mx.filter(e=>e.fc),fs=fx.reduce((a,e)=>a+e.a,0),sv=0,ex=0;
- fx.forEach(e=>{let d=e.fa*((R.card[e.fc]||0)-(R.other[e.fc]||0));if(e.k=='a')sv+=d;else ex+=d});
- fxr.innerHTML=fx.length?`<div class="kv"><span>Spent abroad</span><b>${f(fs)}</b></div><div class="kv"><span>Saved with Ettihad card</span><b class="pos">${f(sv)}</b></div><div class="kv"><span>Extra paid on Arab Bank card</span><b class="neg">${f(ex)}</b></div>`:'<small>No foreign spending this month</small>';
+ let fx=mx.filter(e=>e.fc),fs=fx.reduce((a,e)=>a+e.a,0);
+ fxr.innerHTML=fx.length?`<div class="kv"><span>Spent abroad</span><b>${f(fs)}</b></div>`:'<small>No foreign spending this month</small>';
  sarc.innerHTML=S.sar!=null?`<div class="kv"><span>Balance</span><b>${f(S.sar)} SAR</b></div><small>about ${f(S.sar*R.other.SAR)} JOD (already counted in your savings)</small>`:'<small>Shows after your first Ettihad card text</small>';
  let si=-1;S.exp.forEach((e,i)=>{if(e.k=='i'&&/^Salary/.test(e.m))si=i});
  if(si<0)sal.innerHTML='<small>Paste your salary text to see this</small>';
