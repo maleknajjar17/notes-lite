@@ -20,7 +20,7 @@ small{color:#8a99a8;display:block;margin-top:6px}small a{color:#9fb3c8}
 .bar.w i{background:#fbbf24}.bar.r i{background:#f87171}
 .warn{background:#3b2f12;color:#fbbf24;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px}
 .demo{background:#1e3a8a;color:#dbeafe;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px}
-.hide #net,.hide #chg,.hide .sum,.hide #chart,.hide #goalbar,.hide #cardInfo,.hide #bt,.hide #ctg,.hide #fxr,.hide #sarc,.hide #sal,.hide #gt,.hide #ct,.hide #et,.hide #bk,.hide #pr,.hide #warn{visibility:hidden}
+.hide .big,.hide .v,.hide .sum span+span,.hide .kv b,.hide .kv span+span,.hide #chg,.hide #chart,.hide #daily,.hide .bar,.hide #goalbar small,.hide #bt small,.hide #sarc small,.hide #sal small,.hide .item small.pos,.hide .item small.neg{filter:blur(9px)}
 </style></head><body><main>
 <div class="row" style="align-items:center"><h1 style="flex:1;margin:0">Notes</h1><button class="g" style="flex:0 0 64px" onclick="tog()">&#128065;</button></div>
 <div class="demo" id="demo" style="display:none">PREVIEW with sample data. Nothing you do here is saved, and your real data is not touched.</div>
@@ -38,6 +38,7 @@ small{color:#8a99a8;display:block;margin-top:6px}small a{color:#9fb3c8}
 
 <div class="card"><h2>This month</h2><div id="bt"></div>
 <div class="row"><input id="bud" type="number" inputmode="decimal" placeholder="Monthly budget (JOD)" onchange="S.bud=+this.value;save()"></div>
+<h2 style="margin-top:16px">Daily spending</h2><div id="daily"></div>
 <h2 style="margin-top:16px">By category</h2><div id="ctg"></div>
 <h2 style="margin-top:16px">Spending abroad</h2><div id="fxr"></div>
 <h2 style="margin-top:16px">SAR card</h2><div id="sarc"></div></div>
@@ -137,6 +138,8 @@ function draw(){
  cardInfo.innerHTML=S.lim?`<div class="kv"><span>Used</span><b>${f(used)} of ${f(S.lim)}</b></div>`+bar(used/S.lim*100)+`<div class="kv"><span>Available</span><b class="pos">${f(S.lim-used)}</b></div>`+(S.cb!=null?(Math.abs(S.lim-S.cb-used)<0.05?'<small class="pos">Matches your bank</small>':`<small class="neg">Bank says ${f(S.cb)} available. The app differs by ${f(Math.abs(S.lim-S.cb-used))}</small>`):''):'<small>Enter your card limit below</small>';
  let mx=S.exp.filter(e=>inM(e)&&spend(e)),tot=mx.reduce((a,e)=>a+e.a,0);
  bt.innerHTML=S.bud?`<div class="kv"><span>Spent this month</span><b>${f(tot)} / ${f(S.bud)}</b></div>`+bar(tot/S.bud*100)+`<small>${tot>S.bud?'Over budget by '+f(tot-S.bud):f(S.bud-tot)+' left'+(tot>=S.bud*.8?' - careful, over 80%':'')}</small>`:`<small>Spent this month: ${f(tot)}. Set a budget below.</small>`;
+ let dn=new Date().getDate(),dv=Array(dn).fill(0);mx.forEach(e=>{let d=(e.ts?new Date(e.ts):new Date()).getDate();if(d<=dn)dv[d-1]+=e.a});let mxv=Math.max(...dv,0.01);
+ daily.innerHTML=tot?`<svg viewBox="0 0 300 60" width="100%" height="70" preserveAspectRatio="none">${dv.map((v,i)=>`<rect x="${(i*300/dn+1).toFixed(1)}" y="${(58-v/mxv*56).toFixed(1)}" width="${Math.max(1,300/dn-2).toFixed(1)}" height="${(v/mxv*56).toFixed(1)}" fill="#60a5fa"/>`).join('')}</svg>`:'<small>The graph appears after your first spending this month</small>';
  let cs={};mx.forEach(e=>{let k=e.c||cat(e.m);cs[k]=(cs[k]||0)+e.a});
  ctg.innerHTML=Object.entries(cs).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="kv"><span>${k}</span><span class="v">${f(v)}</span></div>`+bar(tot?v/tot*100:0)).join('')||'<small>No spending this month yet</small>';
  let fx=mx.filter(e=>e.fc),fs=fx.reduce((a,e)=>a+e.a,0),sv=0,ex=0;
