@@ -1,45 +1,54 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><title>Notes</title>
 <style>
-*{box-sizing:border-box}body{font-family:-apple-system,Arial;margin:0;background:#0f1419;color:#e8eaed}
-main{max-width:640px;margin:auto;padding:14px}
-.card{background:#1a2230;border-radius:14px;padding:14px;margin:12px 0}
-h1{font-size:20px}h2{font-size:15px;margin:0 0 8px;color:#9fb3c8}
-.big{font-size:32px;font-weight:700;color:#4ade80}.neg{color:#f87171}
-input,select,button,textarea{font-size:15px;padding:8px;border-radius:8px;border:1px solid #334;background:#0f1419;color:#fff;margin:3px 0}
-button{background:#2563eb;border:0}button.g{background:#334}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px;text-align:left;border-bottom:1px solid #263}
-.r{text-align:right}small{color:#8a99a8}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{font-family:-apple-system,Arial;margin:0;background:#0f1419;color:#f1f3f5;font-size:17px;line-height:1.4}
+main{max-width:560px;margin:auto;padding:16px}
+h1{font-size:24px;margin:8px 0 12px}
+.card{background:#1a2230;border-radius:16px;padding:16px;margin:14px 0}
+h2{font-size:14px;letter-spacing:.04em;text-transform:uppercase;margin:0 0 12px;color:#9fb3c8}
+.big{font-size:40px;font-weight:700;color:#4ade80}.neg{color:#f87171}
+.sum{display:flex;justify-content:space-between;margin-top:6px;color:#c3cfdb}
+label{display:block;font-size:13px;color:#9fb3c8;margin-bottom:4px}
+.row{display:flex;gap:10px;margin:10px 0}.row>*{flex:1;min-width:0}
+input,select,button,textarea{font-size:16px;padding:12px;border-radius:10px;border:1px solid #3a4658;background:#0f1419;color:#fff;width:100%;margin:0;min-height:46px}
+button{background:#2563eb;border:0;font-weight:600}button.g{background:#334155}
+.item{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #2a3547}
+.item .n{flex:1}.item .q{color:#9fb3c8;min-width:56px;text-align:right}.item .v{min-width:92px;text-align:right;font-weight:600}
+.item a{color:#f87171;padding:6px 8px}
+small{color:#8a99a8;display:block;margin-top:6px}small a{color:#9fb3c8}
 </style></head><body><main>
 <h1>Notes</h1>
 <div class="card"><h2>Net savings (JOD)</h2><div class="big" id="net">0</div>
-<small id="brk"></small></div>
+<div class="sum"><span>Gold</span><span id="sg"></span></div>
+<div class="sum"><span>Cash &amp; card</span><span id="sc"></span></div></div>
 
-<div class="card"><h2>Selling prices (what a shop pays you, JOD per gram)</h2>
-<input id="p24" type="number" step="0.01" style="width:80px"> 24k
-<input id="p21" type="number" step="0.01" style="width:80px"> 21k
-<input id="p18" type="number" step="0.01" style="width:80px"> 18k<br>
-<button onclick="savePrice()">Save</button> <button class="g" onclick="fetchLive()">Fetch live</button><br><small id="pinfo"></small><br>
-<small>Source: <a href="https://goldpricejo.com" style="color:#9fb3c8">GoldPrice JO</a> (indicative, jeweller buy prices)</small></div>
+<div class="card"><h2>Gold selling price (JOD per gram)</h2>
+<div class="row"><div><label>24k</label><input id="p24" type="number" inputmode="decimal" step="0.01"></div>
+<div><label>21k</label><input id="p21" type="number" inputmode="decimal" step="0.01"></div>
+<div><label>18k</label><input id="p18" type="number" inputmode="decimal" step="0.01"></div></div>
+<div class="row"><button onclick="savePrice()">Save</button><button class="g" onclick="fetchLive()">Fetch live</button></div>
+<small id="pinfo"></small>
+<small>What a jeweller pays you. Source: <a href="https://goldpricejo.com">GoldPrice JO</a> (indicative)</small></div>
 
-<div class="card"><h2>Gold holdings</h2><table id="gt"></table>
-<select id="gtype"><option value="oz|24">Ounce (24k)</option><option value="lira|8|21">English lira (8g 21k)</option><option value="lira|7|21">Rashadi lira (7g 21k)</option><option value="g|1|21">Gram 21k</option><option value="g|1|24">Gram 24k</option><option value="g|1|18">Gram 18k</option></select>
-<input id="gqty" type="number" step="0.001" placeholder="Quantity" style="width:100px"><button onclick="addGold()">Add</button></div>
+<div class="card"><h2>Gold holdings</h2><div id="gt"></div>
+<div class="row"><select id="gtype"><option value="oz|24">Ounce (24k)</option><option value="lira|8|21">English lira (8g 21k)</option><option value="lira|7|21">Rashadi lira (7g 21k)</option><option value="g|1|21">Gram 21k</option><option value="g|1|24">Gram 24k</option><option value="g|1|18">Gram 18k</option></select></div>
+<div class="row"><input id="gqty" type="number" inputmode="decimal" step="0.001" placeholder="Quantity"><button onclick="addGold()">Add gold</button></div></div>
 
-<div class="card"><h2>Cash & card</h2><table id="ct"></table>
-<input id="cn" placeholder="Name (e.g. Cash JOD)" style="width:150px"><input id="ca" type="number" step="0.001" placeholder="Amount" style="width:100px">
-<select id="ck"><option value="1">Asset (+)</option><option value="-1">Debt (−)</option></select><button onclick="addCash()">Add</button></div>
+<div class="card"><h2>Cash &amp; card</h2><div id="ct"></div>
+<div class="row"><input id="cn" placeholder="Name (e.g. Cash JOD)"></div>
+<div class="row"><input id="ca" type="number" inputmode="decimal" step="0.001" placeholder="Amount"><select id="ck"><option value="1">Money I have (+)</option><option value="-1">Money I owe (−)</option></select></div>
+<div class="row"><button onclick="addCash()">Add</button></div></div>
 
 <div class="card"><h2>Add expense</h2>
-<textarea id="msg" rows="3" style="width:100%" placeholder="Paste a bank SMS here, or type amount + place"></textarea><br>
-<button onclick="parseAdd()">Add from text</button><br><small id="pr"></small></div>
+<textarea id="msg" rows="3" placeholder="Paste a bank SMS here, or type amount + place"></textarea>
+<div class="row"><button onclick="parseAdd()">Add from text</button></div><small id="pr"></small></div>
 
-<div class="card"><h2>Expenses</h2><table id="et"></table>
-<button class="g" onclick="exp()">Export backup</button></div>
+<div class="card"><h2>Expenses</h2><div id="et"></div>
+<div class="row"><button class="g" onclick="exp()">Export backup</button></div></div>
 </main>
-<div id="lock" style="position:fixed;inset:0;background:#0f1419;z-index:9;padding:30px;display:none"><h1>🔒 Notes</h1>
-<p id="lt"></p><input id="pw" type="password" placeholder="Passcode" style="width:90%"><br><input id="pw2" type="password" placeholder="Repeat passcode" style="width:90%;display:none"><br>
-<button onclick="unlock()">Open</button><p id="le" class="neg"></p></div><script>
+<div id="lock" style="position:fixed;inset:0;background:#0f1419;z-index:9;padding:24px;display:none"><h1>🔒 Notes</h1>
+<p id="lt"></p><div class="row"><input id="pw" type="password" placeholder="Passcode"></div><div class="row"><input id="pw2" type="password" placeholder="Repeat passcode" style="display:none"></div>
+<div class="row"><button onclick="unlock()">Open</button></div><p id="le" class="neg"></p></div><script>
 const OZ=31.1035,enc=new TextEncoder(),dec=new TextDecoder(),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let S=null,K=null,V=JSON.parse(localStorage.getItem('nt')||'null'),idle;
 async function key(p,salt){let m=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveKey']);
@@ -70,10 +79,10 @@ const gv=h=>h.q*h.g*(S.pr[h.k]||S.p24*h.k/24);
 function draw(){
  let g=S.gold.reduce((a,h)=>a+gv(h),0),c=S.cash.reduce((a,x)=>a+x.a*x.s,0);
  net.textContent=f(g+c);net.className='big'+(g+c<0?' neg':'');
- brk.textContent=`Gold ${f(g)} + cash/card ${f(c)}`;p24.value=S.pr[24];p21.value=S.pr[21];p18.value=S.pr[18];
- gt.innerHTML=S.gold.map((h,i)=>`<tr><td>${h.n}</td><td>${h.q}</td><td class=r>${f(gv(h))}</td><td><a onclick="S.gold.splice(${i},1);save()">✕</a></td></tr>`).join('');
- ct.innerHTML=S.cash.map((x,i)=>`<tr><td>${x.n}</td><td class="r ${x.s<0?'neg':''}">${x.s<0?'−':''}${f(x.a)}</td><td><a onclick="S.cash.splice(${i},1);save()">✕</a></td></tr>`).join('');
- et.innerHTML='<tr><th>When</th><th>What</th><th class=r>JOD</th></tr>'+S.exp.slice().reverse().slice(0,50).map(e=>`<tr><td>${e.d}</td><td>${e.m}</td><td class="r neg">−${f(e.a)}</td></tr>`).join('');
+ sg.textContent=f(g);sc.textContent=f(c);p24.value=S.pr[24];p21.value=S.pr[21];p18.value=S.pr[18];
+ gt.innerHTML=S.gold.map((h,i)=>`<div class="item"><span class="n">${h.n}</span><span class="q">× ${h.q}</span><span class="v">${f(gv(h))}</span><a onclick="S.gold.splice(${i},1);save()">✕</a></div>`).join('')||'<small>No gold added yet</small>';
+ ct.innerHTML=S.cash.map((x,i)=>`<div class="item"><span class="n">${x.n}</span><span class="v ${x.s<0?'neg':''}">${x.s<0?'−':''}${f(x.a)}</span><a onclick="S.cash.splice(${i},1);save()">✕</a></div>`).join('')||'<small>Nothing added yet</small>';
+ et.innerHTML=S.exp.slice().reverse().slice(0,50).map(e=>`<div class="item"><span class="n">${e.m}<small>${e.d}</small></span><span class="v neg">−${f(e.a)}</span></div>`).join('')||'<small>No expenses yet</small>';
 }
 function savePrice(){S.pr[24]=+p24.value;S.pr[21]=+p21.value;S.pr[18]=+p18.value;S.pr[22]=S.pr[22]||S.pr[24]*22/24;S.t=new Date().toLocaleString();save();pinfo.textContent='Saved '+S.t}
 async function fetchLive(){try{let d=await (await fetch('https://goldpricejo.com/api/v1/prices')).json();
