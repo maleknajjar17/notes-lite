@@ -82,7 +82,7 @@ function draw(){
  sg.textContent=f(g);sc.textContent=f(c);p24.value=S.pr[24];p21.value=S.pr[21];p18.value=S.pr[18];
  gt.innerHTML=S.gold.map((h,i)=>`<div class="item"><span class="n">${h.n}</span><span class="q">× ${h.q}</span><span class="v">${f(gv(h))}</span><a onclick="S.gold.splice(${i},1);save()">✕</a></div>`).join('')||'<small>No gold added yet</small>';
  ct.innerHTML=S.cash.map((x,i)=>`<div class="item"><span class="n">${x.n}</span><span class="v ${x.s<0?'neg':''}">${x.s<0?'−':''}${f(x.a)}</span><a onclick="S.cash.splice(${i},1);save()">✕</a></div>`).join('')||'<small>Nothing added yet</small>';
- et.innerHTML=S.exp.slice().reverse().slice(0,50).map(e=>`<div class="item"><span class="n">${e.m}<small>${e.d}</small></span><span class="v neg">−${f(e.a)}</span></div>`).join('')||'<small>No expenses yet</small>';
+ et.innerHTML=S.exp.map((e,i)=>({e,i})).reverse().slice(0,50).map(o=>`<div class="item"><span class="n">${o.e.m}<small>${o.e.d}${o.e.t?' · '+o.e.t:''}</small></span><span class="v neg">−${f(o.e.a)}</span><a onclick="delExp(${o.i})">✕</a></div>`).join('')||'<small>No expenses yet</small>';
 }
 function savePrice(){S.pr[24]=+p24.value;S.pr[21]=+p21.value;S.pr[18]=+p18.value;S.pr[22]=S.pr[22]||S.pr[24]*22/24;S.t=new Date().toLocaleString();save();pinfo.textContent='Saved '+S.t}
 async function fetchLive(){try{let d=await (await fetch('https://goldpricejo.com/api/v1/prices')).json();
@@ -91,18 +91,29 @@ function addGold(){let t=gtype.value.split('|'),q=+gqty.value;if(!q)return;let h
  if(t[0]=='oz')h={n:'Gold ounce',q,unit:'oz',k:24,g:OZ};else if(t[0]=='lira')h={n:(t[1]==8?'English':'Rashadi')+' lira',q,unit:'lira',k:21,g:+t[1]};else h={n:'Gram '+t[2]+'k',q,unit:'g',k:+t[2],g:1};
  S.gold.push(h);gqty.value='';save()}
 function addCash(){if(!ca.value)return;S.cash.push({n:cn.value||'Item',a:Math.abs(+ca.value),s:+ck.value});cn.value=ca.value='';save()}
+const FX=0.1945;
 function parse(t){
  const a=t.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
- let m=a.match(/(?:JOD|JD|SAR|SR|USD|AED|د\.?أ|دينار|ريال)\s*([\d,]+(?:\.\d+)?)/i)||a.match(/([\d,]+(?:\.\d+)?)\s*(?:JOD|JD|SAR|SR|USD|AED|د\.?أ|دينار|ريال)/i);
- if(!m)return null;let amt=+m[1].replace(/,/g,'');
- let mm=a.match(/(?:\bat|from|to|لدى|في|عند)\s+([^\n.,]+?)(?:\s+on\b|\s+with\b|\s+Avail|\s+Bal|[.,\n]|$)/i);
- return{a:amt,m:mm?mm[1].trim():a.slice(0,40),cur:(a.match(/SAR|SR|ريال/i)?'SAR':'JOD')}}
+ const re=/(?:(JOD|JD|SAR|SR|USD|AED|د\.?أ|دينار|ريال)\s*([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s*(JOD|JD|SAR|SR|USD|AED|د\.?أ|دينار|ريال))/gi;
+ let m,hit=null;
+ while((m=re.exec(a))){let before=a.slice(Math.max(0,m.index-25),m.index);if(/balance|avail|رصيد|متاح/i.test(before))continue;hit=m;break}
+ if(!hit)return null;
+ let amt=+((hit[2]||hit[3]).replace(/,/g,'')),cu=hit[1]||hit[4],x,mer;
+ if(x=a.match(/debited from\s+\S+\s+to\s+(.+?)\s+as\b/i))mer=x[1];
+ else if(x=a.match(/\bfrom\s+(.+?)\s+for\s/i))mer=x[1];
+ else if(x=a.match(/(?:\bat|لدى|في|عند)\s+([^\n.,]+?)(?:\s+on\b|[.,\n]|$)/i))mer=x[1];
+ else mer=a.slice(0,40);
+ let dt=a.match(/(\d{1,2}-[A-Za-z]{3}-\d{4})\s+at\s+(\d{1,2}:\d{2})/i);
+ return{a:amt,m:mer.replace(/\s+/g,' ').trim(),cur:/SAR|SR|ريال/i.test(cu)?'SAR':'JOD',d:dt?dt[1]+' '+dt[2]:null,card:/card\s*x*\d|trx using card|بطاقة/i.test(a)}}
 function add(t,src){let p=parse(t);if(!p){pr.textContent='Could not find an amount.';return false}
  let id=t.replace(/\s+/g,' ').trim();if(S.exp.some(e=>e.id==id)){pr.textContent='Duplicate ignored.';return false}
- let a=p.cur=='SAR'?p.a*0.189:p.a;
- S.exp.push({id,a,m:p.m+(p.cur=='SAR'?' (SAR '+p.a+')':''),d:new Date().toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'})});
- let c=S.cash.find(x=>x.s>0&&/cash/i.test(x.n))||S.cash.find(x=>x.s>0);if(c)c.a-=a;
- pr.textContent=`Added −${f(a)} JOD · ${p.m}`;save();return true}
+ let a=p.cur=='SAR'?p.a*FX:p.a,acc;
+ if(p.card){acc=S.cash.find(x=>x.s<0&&/credit|card/i.test(x.n))||S.cash.find(x=>x.s<0);if(acc)acc.a+=a}
+ else{acc=S.cash.find(x=>x.s>0&&/ettihad|saving/i.test(x.n))||S.cash.find(x=>x.s>0);if(acc)acc.a-=a}
+ S.exp.push({id,a,m:p.m+(p.cur=='SAR'?' (SAR '+p.a+')':''),d:p.d||new Date().toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}),t:acc?acc.n:'',k:p.card?'d':'a'});
+ pr.textContent=`Added −${f(a)} JOD · ${p.m}`+(acc?' · '+(p.card?'on ':'from ')+acc.n:' · no matching account');save();return true}
+function delExp(i){let e=S.exp[i];let acc=S.cash.find(x=>x.n==e.t)||S.cash.find(x=>x.s>0);
+ if(acc){if(e.k=='d')acc.a-=e.a;else acc.a+=e.a}S.exp.splice(i,1);save()}
 function parseAdd(){if(add(msg.value))msg.value=''}
 function exp(){let b=new Blob([JSON.stringify(S,null,1)]);let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mymoney.json';a.click()}
 
