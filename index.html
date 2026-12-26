@@ -81,13 +81,13 @@ small{color:#8a99a8;display:block;margin-top:6px}small a{color:#9fb3c8}
 <small>Credit card payment: comes off Ettihad JOD and lowers Credit card owed.</small>
 <small>Salary or credit: added to Ettihad JOD.</small>
 <small>Anything else is refused and changes nothing.</small></div>
-<small style="text-align:center;margin-bottom:24px">Notes v3.0 &middot; 26 Dec 2026</small>
+<small style="text-align:center;margin-bottom:24px">Notes v3.1 &middot; 26 Dec 2026</small>
 </main>
 <div id="lock" style="position:fixed;inset:0;background:#0f1419;z-index:9;padding:24px;display:none"><h1>&#128274; Notes</h1>
-<p id="lt"></p><div class="row"><input id="pw" type="password" placeholder="Passcode"></div><div class="row"><input id="pw2" type="password" placeholder="Repeat passcode" style="display:none"></div>
+<p id="lt"></p><div class="row" id="unrow"><input id="un" placeholder="Username" autocapitalize="none" autocorrect="off" autocomplete="off"></div><div class="row"><input id="pw" type="password" placeholder="Passcode"></div><div class="row"><input id="pw2" type="password" placeholder="Repeat passcode" style="display:none"></div>
 <div class="row"><button onclick="unlock()">Open</button></div><p id="le" class="neg"></p>
 <div class="row"><button class="g" onclick="rf.click()">Restore from backup file</button></div>
-<div class="row" id="rstrow"><button class="g" onclick="reset0()">Start from zero (erase data on this phone)</button></div><small>Notes v3.0 &middot; 26 Dec 2026</small></div><script>
+<div class="row" id="rstrow"><button class="g" onclick="reset0()">Start from zero (erase data on this phone)</button></div><small>Notes v3.1 &middot; 26 Dec 2026</small></div><script>
 const OZ=31.1035,enc=new TextEncoder(),dec=new TextDecoder(),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let S=null,K=null,V=JSON.parse(localStorage.getItem('nt')||'null'),idle;
 const r3=x=>Math.round(x*1000)/1000,now=()=>new Date().toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'});
@@ -95,21 +95,23 @@ async function key(p,salt){let m=await crypto.subtle.importKey('raw',enc.encode(
  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function persist(){if(!K)return;let iv=crypto.getRandomValues(new Uint8Array(12));
  let c=await crypto.subtle.encrypt({name:'AES-GCM',iv},K,enc.encode(JSON.stringify(S)));
- V={salt:V.salt,iv:b64(iv),d:b64(c)};localStorage.setItem('nt',JSON.stringify(V))}
+ V={salt:V.salt,u:V.u,iv:b64(iv),d:b64(c)};localStorage.setItem('nt',JSON.stringify(V))}
 const save=()=>{persist();draw()};
 function reset0(){if(!confirm('Erase ALL Notes data on this phone and start from zero? Backup files you saved are not affected.'))return;localStorage.removeItem('nt');localStorage.removeItem('nf');location.reload()}
-function showLock(){lock.style.display='block';pw.value=pw2.value='';rstrow.style.display=V?'flex':'none';
- lt.textContent=V?'Enter your passcode.':'First time: create a strong passcode (10+ characters, mix of letters, numbers, symbols). If you forget it, the data cannot be recovered.';
+function showLock(){lock.style.display='block';pw.value=pw2.value=un.value='';rstrow.style.display=V?'flex':'none';
+ unrow.style.display=(!V||V.u)?'flex':'none';
+ lt.textContent=V?(V.u?'Enter your username and passcode.':'Enter your passcode.'):'First time: create a username (3+ characters) and a strong passcode (10+ characters, mix of letters, numbers, symbols). You need both every time. If you forget either, the data cannot be recovered.';
  pw2.style.display=V?'none':'block'}
 async function unlock(){le.textContent='';let fails=+localStorage.getItem('nf')||0;
  if(fails>2)await new Promise(r=>setTimeout(r,Math.min(30000,1000*2**fails)));
- let p=pw.value;
- if(!V){if(p.length<10||!/[a-z]/i.test(p)||!/\d/.test(p)||!/[^a-z0-9]/i.test(p)){le.textContent='Too weak: 10+ chars with letters, numbers and a symbol.';return}
+ let p=pw.value,uname=(un.value||'').trim().toLowerCase();
+ if(!V){if(uname.length<3){le.textContent='Username needs at least 3 characters.';return}
+  if(p.length<10||!/[a-z]/i.test(p)||!/\d/.test(p)||!/[^a-z0-9]/i.test(p)){le.textContent='Too weak: 10+ chars with letters, numbers and a symbol.';return}
   if(p!==pw2.value){le.textContent='Passcodes do not match.';return}
-  let salt=crypto.getRandomValues(new Uint8Array(16));V={salt:b64(salt)};K=await key(p,salt);
+  let salt=crypto.getRandomValues(new Uint8Array(16));V={salt:b64(salt),u:1};K=await key(uname+':'+p,salt);
   S={v:3,pr:{24:84.08,22:75.68,21:71.3,18:61.38},gold:[],jod:0,sar:0,cc:0,exp:[],hist:[]};await persist()}
- else{try{K=await key(p,ub(V.salt));S=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(V.iv)},K,ub(V.d))))}
-  catch(e){localStorage.setItem('nf',fails+1);le.textContent='Wrong passcode.';return}}
+ else{try{K=await key(V.u?uname+':'+p:p,ub(V.salt));S=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(V.iv)},K,ub(V.d))))}
+  catch(e){localStorage.setItem('nf',fails+1);le.textContent=V.u?'Wrong username or passcode.':'Wrong passcode.';return}}
  if(S.v!=3){let o=S,ja=(o.cash||[]).find(x=>x.s>0&&!x.cur),sa=(o.cash||[]).find(x=>x.cur=='SAR'),cd=(o.cash||[]).find(x=>x.s<0);
   S={v:3,pr:o.pr||{24:84.08,22:75.68,21:71.3,18:61.38},gold:o.gold||[],jod:ja?r3(ja.a):0,sar:sa?r3(sa.a):0,cc:cd?r3(cd.a):0,lim:o.lim||0,bud:o.bud||0,goal:o.goal||0,exp:[],hist:o.hist||[],bk:o.bk,bkt:o.bkt};await persist()}
  S.hist=S.hist||[];
@@ -188,28 +190,28 @@ function addGold(){let t=gtype.value.split('|'),q=+gqty.value;if(!q)return;let h
  if(+gcost.value>0)h.cost=+gcost.value;
  S.gold.push(h);gqty.value=gcost.value='';save()}
 function parse(t){
- const a=t.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+ const a=t.replace(/[\u0660-\u0669]/g,d=>'\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d));
  const re=/(?:\b(JOD|JD|SAR|SR|USD|AED)\s*([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s*(JOD|JD|SAR|SR|USD|AED)\b)/gi;
  let m,hit=null;
- while((m=re.exec(a))){let b=a.slice(Math.max(0,m.index-25),m.index);if(/balance|avail|الرصيد|متاح/i.test(b))continue;hit=m;break}
+ while((m=re.exec(a))){let b=a.slice(Math.max(0,m.index-25),m.index);if(/balance|avail|\u0627\u0644\u0631\u0635\u064a\u062f|\u0645\u062a\u0627\u062d/i.test(b))continue;hit=m;break}
  if(!hit)return null;
  let amt=+((hit[2]||hit[3]).replace(/,/g,'')),c0=(hit[1]||hit[4]).toUpperCase(),cur=c0=='SR'?'SAR':c0=='JD'?'JOD':c0,k,x,mer;
- if(/دفع\s*ل?\s*بطاقة|credit card payment|card payment/i.test(a))k='pay';
+ if(/\u062f\u0641\u0639\s*\u0644?\s*\u0628\u0637\u0627\u0642\u0629|credit card payment|card payment/i.test(a))k='pay';
  else if(/trx using card|card\s*x+\d/i.test(a))k='cc';
- else if(/credited|salary|راتب/i.test(a))k='i';
+ else if(/credited|salary|\u0631\u0627\u062a\u0628/i.test(a))k='i';
  else if(cur=='SAR')k='sar';
- else if(cur=='JOD'&&/debited|cliq|حوالة/i.test(a))k='jod';
+ else if(cur=='JOD'&&/debited|cliq|\u062d\u0648\u0627\u0644\u0629/i.test(a))k='jod';
  else return null;
  if(k=='pay')mer='Credit card payment';
- else if(k=='i')mer=/راتب|salary/i.test(a)?'Salary':'Money received';
+ else if(k=='i')mer=/\u0631\u0627\u062a\u0628|salary/i.test(a)?'Salary':'Money received';
  else if(k=='cc'){x=a.match(/from\s+(.+?)\s+for\s/i);mer=x?x[1]:'Card purchase'}
  else if(k=='jod'){x=a.match(/\bto\s+(.+?)\s+as\b/i);mer=x?x[1]:'Transfer'}
  else{x=a.match(/\bat\s+([^\n.,]+?)(?:\s+on\b|[.,\n]|$)/i);mer=x?x[1]:'SAR purchase'}
  mer=mer.replace(/\s+/g,' ').trim();
  let dt=a.match(/(\d{1,2}-[A-Za-z]{3}-\d{4})\s+at\s+(\d{1,2}:\d{2})/i),d=dt?dt[1]+' '+dt[2]:null;
- let bm=a.match(/(?:balance|الرصيد)\D{0,12}?([\d,]+(?:\.\d+)?)\s*(SAR|JOD|USD|AED)?/i),bal=null,bcu='';
+ let bm=a.match(/(?:balance|\u0627\u0644\u0631\u0635\u064a\u062f)\D{0,12}?([\d,]+(?:\.\d+)?)\s*(SAR|JOD|USD|AED)?/i),bal=null,bcu='';
  if(bm){bal=+bm[1].replace(/,/g,'');bcu=(bm[2]||(/JOD|SAR|USD|AED/i.exec(bm[0])||[''])[0]).toUpperCase()}
- return{k,amt,cur,m:mer,d,bal,bcu,tr:/cliq|حوالة/i.test(a)}}
+ return{k,amt,cur,m:mer,d,bal,bcu,tr:/cliq|\u062d\u0648\u0627\u0644\u0629/i.test(a)}}
 function add(t){let p=parse(t);
  const say=(m,bad)=>{pr.className=bad?'neg':'pos';pr.textContent=m};
  if(!p){say('Not recognised, so nothing was changed.',1);return false}
