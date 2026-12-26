@@ -91,7 +91,7 @@ function addGold(){let t=gtype.value.split('|'),q=+gqty.value;if(!q)return;let h
  if(t[0]=='oz')h={n:'Gold ounce',q,unit:'oz',k:24,g:OZ};else if(t[0]=='lira')h={n:(t[1]==8?'English':'Rashadi')+' lira',q,unit:'lira',k:21,g:+t[1]};else h={n:'Gram '+t[2]+'k',q,unit:'g',k:+t[2],g:1};
  S.gold.push(h);gqty.value='';save()}
 function addCash(){if(!ca.value)return;S.cash.push({n:cn.value||'Item',a:Math.abs(+ca.value),s:+ck.value});cn.value=ca.value='';save()}
-const FX=0.1945;
+const FX=0.1945,FX2=0.1903;
 function parse(t){
  const a=t.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
  const re=/(?:(JOD|JD|SAR|SR|USD|AED|د\.?أ|دينار|ريال)\s*([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s*(JOD|JD|SAR|SR|USD|AED|د\.?أ|دينار|ريال))/gi;
@@ -106,8 +106,8 @@ function parse(t){
  let dt=a.match(/(\d{1,2}-[A-Za-z]{3}-\d{4})\s+at\s+(\d{1,2}:\d{2})/i);
  return{a:amt,m:mer.replace(/\s+/g,' ').trim(),cur:/SAR|SR|ريال/i.test(cu)?'SAR':'JOD',d:dt?dt[1]+' '+dt[2]:null,card:/card\s*x*\d|trx using card|بطاقة/i.test(a)}}
 function add(t,src){let p=parse(t);if(!p){pr.textContent='Could not find an amount.';return false}
- let id=t.replace(/\s+/g,' ').trim();if(S.exp.some(e=>e.id==id)){pr.textContent='Duplicate ignored.';return false}
- let a=p.cur=='SAR'?p.a*FX:p.a,acc;
+ let id=t.replace(/\s+/g,' ').trim();if(p.d&&S.exp.some(e=>e.id==id)){pr.textContent='Duplicate ignored.';return false}
+ let a=p.cur=='SAR'?p.a*(p.card?FX:FX2):p.a,acc;
  if(p.card){acc=S.cash.find(x=>x.s<0&&/credit|card/i.test(x.n))||S.cash.find(x=>x.s<0);if(acc)acc.a+=a}
  else{acc=S.cash.find(x=>x.s>0&&/ettihad|saving/i.test(x.n))||S.cash.find(x=>x.s>0);if(acc)acc.a-=a}
  S.exp.push({id,a,m:p.m+(p.cur=='SAR'?' (SAR '+p.a+')':''),d:p.d||new Date().toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}),t:acc?acc.n:'',k:p.card?'d':'a'});
