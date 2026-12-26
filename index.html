@@ -44,11 +44,14 @@ small{color:#8a99a8;display:block;margin-top:6px}small a{color:#9fb3c8}
 <div class="row"><button onclick="parseAdd()">Add from text</button></div><small id="pr"></small></div>
 
 <div class="card"><h2>Activity</h2><div id="et"></div>
-<div class="row"><button class="g" onclick="exp()">Export backup</button></div></div>
+<div class="row"><button class="g" onclick="exp()">Save backup</button><button class="g" onclick="rf.click()">Restore backup</button></div>
+<small id="bk"></small><input id="rf" type="file" accept=".json,application/json" style="display:none"></div>
+<small style="text-align:center;margin-bottom:24px">Notes v2.0 · 26 Dec 2026</small>
 </main>
 <div id="lock" style="position:fixed;inset:0;background:#0f1419;z-index:9;padding:24px;display:none"><h1>🔒 Notes</h1>
 <p id="lt"></p><div class="row"><input id="pw" type="password" placeholder="Passcode"></div><div class="row"><input id="pw2" type="password" placeholder="Repeat passcode" style="display:none"></div>
-<div class="row"><button onclick="unlock()">Open</button></div><p id="le" class="neg"></p></div><script>
+<div class="row"><button onclick="unlock()">Open</button></div><p id="le" class="neg"></p>
+<div class="row"><button class="g" onclick="rf.click()">Restore from backup file</button></div><small>Notes v2.0 · 26 Dec 2026</small></div><script>
 const OZ=31.1035,enc=new TextEncoder(),dec=new TextDecoder(),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let S=null,K=null,V=JSON.parse(localStorage.getItem('nt')||'null'),idle;
 async function key(p,salt){let m=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveKey']);
@@ -70,7 +73,7 @@ async function unlock(){le.textContent='';let fails=+localStorage.getItem('nf')|
  else{try{K=await key(p,ub(V.salt));S=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(V.iv)},K,ub(V.d))))}
   catch(e){localStorage.setItem('nf',fails+1);le.textContent='Wrong passcode.';return}}
  if(!S.pr){let b=S.p24||82.43;S.pr={24:b,22:b*22/24,21:b*21/24,18:b*18/24}}
- localStorage.setItem('nf',0);lock.style.display='none';
+ localStorage.setItem('nf',0);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();lock.style.display='none';
  let pend=JSON.parse(sessionStorage.getItem('pend')||'[]');sessionStorage.removeItem('pend');pend.forEach(t=>add(t));draw();arm()}
 function arm(){clearTimeout(idle);idle=setTimeout(()=>location.reload(),120000)}
 ['click','keydown','touchstart'].forEach(e=>addEventListener(e,()=>K&&arm()));
@@ -79,7 +82,7 @@ const gv=h=>h.q*h.g*(S.pr[h.k]||S.p24*h.k/24);
 function draw(){
  let g=S.gold.reduce((a,h)=>a+gv(h),0),c=S.cash.reduce((a,x)=>a+x.a*x.s,0);
  net.textContent=f(g+c);net.className='big'+(g+c<0?' neg':'');
- sg.textContent=f(g);sc.textContent=f(c);p24.value=S.pr[24];p21.value=S.pr[21];p18.value=S.pr[18];
+ sg.textContent=f(g);sc.textContent=f(c);bk.textContent=S.bk?'Last backup: '+S.bk:'No backup yet - tap Save backup';p24.value=S.pr[24];p21.value=S.pr[21];p18.value=S.pr[18];
  gt.innerHTML=S.gold.map((h,i)=>`<div class="item"><span class="n">${h.n}</span><span class="q">× ${h.q}</span><span class="v">${f(gv(h))}</span><a onclick="S.gold.splice(${i},1);save()">✕</a></div>`).join('')||'<small>No gold added yet</small>';
  ct.innerHTML=S.cash.map((x,i)=>`<div class="item"><span class="n">${x.n}</span><span class="v ${x.s<0?'neg':''}">${x.s<0?'−':''}${f(x.a)}</span><a onclick="S.cash.splice(${i},1);save()">✕</a></div>`).join('')||'<small>Nothing added yet</small>';
  et.innerHTML=S.exp.map((e,i)=>({e,i})).reverse().slice(0,50).map(o=>`<div class="item"><span class="n">${o.e.m}<small>${o.e.d}${o.e.t?' · '+o.e.t:''}</small></span><span class="v ${o.e.k=='i'?'pos':'neg'}">${o.e.k=='i'?'+':'−'}${f(o.e.a)}</span><a onclick="delExp(${o.i})">✕</a></div>`).join('')||'<small>No expenses yet</small>';
@@ -126,7 +129,12 @@ function delExp(i){let e=S.exp[i],acc=S.cash.find(x=>x.n==e.t)||S.cash.find(x=>x
  if(e.k=='p'){let dc=S.cash.find(x=>x.n==e.t2);if(dc)dc.a+=e.ad||0}
  S.exp.splice(i,1);save()}
 function parseAdd(){if(add(msg.value))msg.value=''}
-function exp(){let b=new Blob([JSON.stringify(S,null,1)]);let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mymoney.json';a.click()}
+async function exp(){S.bk=new Date().toLocaleString();await persist();draw();let n='notes-backup-'+new Date().toISOString().slice(0,10)+'.json',t=localStorage.getItem('nt'),fl=new File([t],n,{type:'application/json'});
+ if(navigator.canShare&&navigator.canShare({files:[fl]})){try{await navigator.share({files:[fl]});return}catch(e){if(e.name=='AbortError')return}}
+ let a=document.createElement('a');a.href=URL.createObjectURL(fl);a.download=n;a.click()}
+rf.onchange=async()=>{let fl=rf.files[0];if(!fl)return;try{let t=await fl.text(),j=JSON.parse(t);if(!j.salt||!j.iv||!j.d)throw 0;
+ if(V&&!confirm('Replace the data on this phone with this backup?')){rf.value='';return}
+ localStorage.setItem('nt',t);localStorage.setItem('nf',0);location.reload()}catch(e){alert('This is not a valid backup file.');rf.value=''}};
 
 let m=location.hash.match(/msg=(.*)/);
 if(m){let t=decodeURIComponent(m[1]);history.replaceState({},'',location.pathname);
