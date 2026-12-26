@@ -29,24 +29,25 @@ small{color:#8a99a8;display:block;margin-top:6px}small a{color:#9fb3c8}
 .hint{background:#1e3a8a;color:#dbeafe;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;background:#0d1426;border-top:1px solid #243049;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
 nav button{background:transparent;color:#8a99a8;min-height:44px;font-size:13px;padding:6px}nav button.on{background:#1d2a47;color:#fff}
-.hide .big,.hide .v,.hide .sum span+span,.hide .kv b,.hide .kv span+span,.hide #chg,.hide svg,.hide .stack,.hide .bar,.hide #goalbar small,.hide #bt small,.hide #sal small,.hide .item small.pos,.hide .item small.neg,.hide input:not([type=password]),.hide textarea,.hide #pr,.hide #ubm,.hide #mvm,.hide #et .n{filter:blur(9px)}
+.hide .s{filter:blur(9px)}
+.hide input.s:placeholder-shown,.hide textarea.s:placeholder-shown{filter:none}
 </style></head><body><main>
 <div class="row" style="align-items:center"><div style="flex:1"><h1>Notes</h1><small id="today" style="margin-top:2px"></small></div><button class="g" style="flex:0 0 64px" onclick="tog()">&#128065;</button></div>
 <div id="warn"></div>
 
-<div class="card hero t-home"><h2>Net savings (JOD)</h2><div class="big" id="net">0</div>
+<div class="card hero t-home"><h2>Net savings (JOD)</h2><div class="big s" id="net">0</div>
 <div id="chg" style="margin:4px 0 8px"></div>
-<div class="sum"><span>Gold</span><span id="sg"></span></div>
-<div class="sum"><span>Ettihad + SAR card</span><span id="sc"></span></div>
-<div class="sum"><span>Credit card owed</span><span id="scc"></span></div></div>
+<div class="sum"><span>Gold</span><span class="s" id="sg"></span></div>
+<div class="sum"><span>Ettihad + SAR card</span><span class="s" id="sc"></span></div>
+<div class="sum"><span>Credit card owed</span><span class="s" id="scc"></span></div></div>
 
 <div class="card t-home"><h2>Where your money is</h2><div id="alloc"></div></div>
 
 <div class="card t-home"><h2>Net savings over time</h2><div id="chart"></div><div id="goalbar"></div>
-<div class="row"><input id="goal" type="number" inputmode="decimal" placeholder="Savings goal (JOD)" onchange="S.goal=+this.value;save()"></div></div>
+<div class="row"><input class="s" id="goal" type="number" inputmode="decimal" placeholder="Savings goal (JOD)" onchange="S.goal=+this.value;save()"></div></div>
 
 <div class="card t-home"><h2 id="mt">This month</h2><div id="bt"></div>
-<div class="row"><input id="bud" type="number" inputmode="decimal" placeholder="Monthly budget (JOD)" onchange="S.bud=+this.value;save()"></div>
+<div class="row"><input class="s" id="bud" type="number" inputmode="decimal" placeholder="Monthly budget (JOD)" onchange="S.bud=+this.value;save()"></div>
 <h2 style="margin-top:18px">Daily spending</h2><div id="daily"></div>
 <h2 style="margin-top:18px">By category</h2><div id="ctg"></div>
 <h2 style="margin-top:18px">Paid with</h2><div id="paid"></div>
@@ -56,19 +57,19 @@ nav button{background:transparent;color:#8a99a8;min-height:44px;font-size:13px;p
 <small>Tap an amount to correct it, or use Update balances below. Every change is logged in Activity.</small></div>
 
 <div class="card t-money"><h2>Update balances</h2>
-<div class="row"><div><label>Ettihad (JOD)</label><input id="ubj" type="number" inputmode="decimal" step="0.001"></div><div><label>SAR card (SAR)</label><input id="ubs" type="number" inputmode="decimal" step="0.01"></div></div>
-<div class="row"><div><label>Credit card available (JOD)</label><input id="ubc" type="number" inputmode="decimal" step="0.001"></div><div><label>Card limit (JOD)</label><input id="ubl" type="number" inputmode="decimal" step="0.001"></div></div>
+<div class="row"><div><label>Ettihad (JOD)</label><input class="s" id="ubj" type="number" inputmode="decimal" step="0.001" placeholder=" "></div><div><label>SAR card (SAR)</label><input class="s" id="ubs" type="number" inputmode="decimal" step="0.01" placeholder=" "></div></div>
+<div class="row"><div><label>Credit card available (JOD)</label><input class="s" id="ubc" type="number" inputmode="decimal" step="0.001" placeholder=" "></div><div><label>Card limit (JOD)</label><input class="s" id="ubl" type="number" inputmode="decimal" step="0.001" placeholder=" "></div></div>
 <div class="row"><button onclick="saveBal()">Save balances</button></div>
 <small id="ubm">Type what your bank shows. The credit card box takes the available balance, and the app works out what you owe.</small></div>
 
 <div class="card t-money"><h2>Move money</h2>
 <div class="row"><div><label>From</label><select id="mvf" onchange="mvLab()"><option value="jod">Ettihad JOD</option><option value="sar">SAR card</option></select></div><div><label>To</label><select id="mvt" onchange="mvLab()"><option value="sar">SAR card</option><option value="jod">Ettihad JOD</option><option value="cc">Credit card (pay it)</option></select></div></div>
-<div class="row"><div><label id="mvl1">Amount leaving</label><input id="mvo" type="number" inputmode="decimal" step="0.001"></div><div><label id="mvl2">Amount arriving</label><input id="mvi" type="number" inputmode="decimal" step="0.001" placeholder="optional"></div></div>
+<div class="row"><div><label id="mvl1">Amount leaving</label><input class="s" id="mvo" type="number" inputmode="decimal" step="0.001" placeholder=" "></div><div><label id="mvl2">Amount arriving</label><input class="s" id="mvi" type="number" inputmode="decimal" step="0.001" placeholder="optional"></div></div>
 <div class="row"><button onclick="moveMoney()">Move</button></div>
 <small id="mvm">If you leave Amount arriving empty, the app estimates it at about 0.19 JOD per SAR. Type the real figure when you know it.</small></div>
 
 <div class="card t-money"><h2>Add from bank text</h2>
-<textarea id="msg" rows="3" placeholder="Paste a bank SMS here"></textarea>
+<textarea class="s" id="msg" rows="3" placeholder="Paste a bank SMS here"></textarea>
 <div class="row"><button onclick="parseAdd()">Add from text</button></div><small id="pr"></small></div>
 
 <div class="card t-money"><h2>Credit card</h2><div id="cardInfo"></div></div>
@@ -85,7 +86,7 @@ nav button{background:transparent;color:#8a99a8;min-height:44px;font-size:13px;p
 
 <div class="card t-gold"><h2>Gold holdings</h2><div id="gstack"></div><div id="gt"></div>
 <div class="row"><select id="gtype"><option value="oz|24">Ounce (24k)</option><option value="lira|8|21">English lira (8g 21k)</option><option value="lira|7|21">Rashadi lira (7g 21k)</option><option value="g|1|21">Gram 21k</option><option value="g|1|24">Gram 24k</option><option value="g|1|18">Gram 18k</option></select></div>
-<div class="row"><input id="gqty" type="number" inputmode="decimal" step="0.001" placeholder="Quantity"><input id="gcost" type="number" inputmode="decimal" placeholder="Total cost paid (optional)"></div>
+<div class="row"><input class="s" id="gqty" type="number" inputmode="decimal" step="0.001" placeholder="Quantity"><input class="s" id="gcost" type="number" inputmode="decimal" placeholder="Total cost paid (optional)"></div>
 <div class="row"><button onclick="addGold()">Add gold</button></div></div>
 
 <div class="card t-act"><h2>Activity</h2>
@@ -99,7 +100,7 @@ nav button{background:transparent;color:#8a99a8;min-height:44px;font-size:13px;p
 <div class="row"><input id="cp" type="password" placeholder="New passcode"></div>
 <div class="row"><input id="cp2" type="password" placeholder="Repeat new passcode"></div>
 <div class="row"><button onclick="changeLogin()">Set username and passcode</button></div>
-<small id="cm">Locks the app with the new login. Save a new backup afterwards.</small></div>
+<small id="cm">Changes the login of the user you are signed in as. Save a new backup afterwards.</small></div>
 
 <div class="card t-act"><h2>How texts are applied</h2>
 <small>Card purchase (Card XXXX): adds to Credit card owed, then sets owed to your limit minus the bank's available balance.</small>
@@ -108,39 +109,56 @@ nav button{background:transparent;color:#8a99a8;min-height:44px;font-size:13px;p
 <small>Credit card payment: comes off Ettihad JOD and lowers Credit card owed.</small>
 <small>Salary or credit: added to Ettihad JOD.</small>
 <small>Anything else is refused and changes nothing.</small></div>
-<small style="text-align:center">Notes v3.3 &middot; 26 Dec 2026</small>
+<small style="text-align:center">Notes v3.4 &middot; 26 Dec 2026</small>
 </main>
 <nav id="nav"><button data-t="home" onclick="tab('home')">Home</button><button data-t="money" onclick="tab('money')">Money</button><button data-t="gold" onclick="tab('gold')">Gold</button><button data-t="act" onclick="tab('act')">Activity</button></nav>
-<div id="lock" style="position:fixed;inset:0;background:#0b1020;z-index:9;padding:24px;display:none"><h1>&#128274; Notes</h1>
+<div id="lock" style="position:fixed;inset:0;background:#0b1020;z-index:9;padding:24px;display:none;overflow:auto"><h1>&#128274; Notes</h1>
 <p id="lt"></p><div class="row" id="unrow"><input id="un" placeholder="Username" autocapitalize="none" autocorrect="off" autocomplete="off"></div><div class="row"><input id="pw" type="password" placeholder="Passcode"></div><div class="row"><input id="pw2" type="password" placeholder="Repeat passcode" style="display:none"></div>
-<div class="row"><button onclick="unlock()">Open</button></div><p id="le" class="neg"></p>
+<div class="row"><button id="ob" onclick="unlock()">Open</button></div>
+<div class="row"><button class="g" id="nb" onclick="lockMode(lm=='create'?'login':'create')">Create new user</button></div><p id="le" class="neg"></p>
 <div class="row"><button class="g" onclick="rf.click()">Restore from backup file</button></div>
-<div class="row" id="rstrow"><button class="g" onclick="reset0()">Start from zero (erase data on this phone)</button></div><small>Notes v3.3 &middot; 26 Dec 2026</small></div><script>
+<div class="row" id="rstrow"><button class="g" onclick="reset0()">Erase everything on this phone</button></div><small>Notes v3.4 &middot; 26 Dec 2026</small></div><script>
 const OZ=31.1035,enc=new TextEncoder(),dec=new TextDecoder(),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-let S=null,K=null,V=JSON.parse(localStorage.getItem('nt')||'null'),idle;
+let S=null,K=null,V=null,UK='nt',lm='login',idle;
 const r3=x=>Math.round(x*1000)/1000,now=()=>new Date().toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'});
+async function uid(n){let h=await crypto.subtle.digest('SHA-256',enc.encode('notes:'+n));return [...new Uint8Array(h)].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function key(p,salt){let m=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveKey']);
  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function persist(){if(!K)return;let iv=crypto.getRandomValues(new Uint8Array(12));
  let c=await crypto.subtle.encrypt({name:'AES-GCM',iv},K,enc.encode(JSON.stringify(S)));
- V={salt:V.salt,u:V.u,iv:b64(iv),d:b64(c)};localStorage.setItem('nt',JSON.stringify(V))}
+ V={salt:V.salt,u:V.u,iv:b64(iv),d:b64(c)};localStorage.setItem(UK,JSON.stringify(V))}
 const save=()=>{persist();draw()};
 const weak=p=>p.length<10||!/[a-z]/i.test(p)||!/\d/.test(p)||!/[^a-z0-9]/i.test(p);
-function reset0(){if(!confirm('Erase ALL Notes data on this phone and start from zero? Backup files you saved are not affected.'))return;localStorage.removeItem('nt');localStorage.removeItem('nf');location.reload()}
-function showLock(){lock.style.display='block';pw.value=pw2.value=un.value='';rstrow.style.display=V?'flex':'none';
- unrow.style.display=(!V||V.u)?'flex':'none';
- lt.textContent=V?(V.u?'Enter your username and passcode.':'Enter your passcode. You can add a username later under Activity, Security.'):'First time: create a username (3+ characters) and a strong passcode (10+ characters, mix of letters, numbers, symbols). You need both every time. If you forget either, the data cannot be recovered.';
- pw2.style.display=V?'none':'block'}
+const hasUsers=()=>Object.keys(localStorage).some(k=>k=='nt'||k.startsWith('nt:'));
+function reset0(){let t=prompt('This erases ALL users and data on this phone. Backup files you saved are not affected. Type ERASE to confirm.');if(t!=='ERASE')return;
+ Object.keys(localStorage).filter(k=>k=='nt'||k.startsWith('nt:')||k=='nf').forEach(k=>localStorage.removeItem(k));location.reload()}
+function lockMode(m){lm=m;le.textContent='';pw.value=pw2.value=un.value='';
+ let hu=hasUsers();
+ pw2.style.display=m=='create'?'block':'none';
+ ob.textContent=m=='create'?'Create user':'Open';
+ nb.textContent=m=='create'?'I already have a user':'Create new user';nb.style.display=(m=='create'&&!hu)?'none':'block';
+ rstrow.style.display=hu?'flex':'none';
+ lt.textContent=m=='create'?'Create a new user: pick a username (3+ characters) and a strong passcode (10+ characters, mix of letters, numbers, symbols). Each user has separate, encrypted data. If you forget either one, that data cannot be recovered.':'Enter your username and passcode. If you never set a username, leave it empty.'}
+function showLock(){lock.style.display='block';lockMode(hasUsers()?'login':'create')}
 async function unlock(){le.textContent='';let fails=+localStorage.getItem('nf')||0;
  if(fails>2)await new Promise(r=>setTimeout(r,Math.min(30000,1000*2**fails)));
  let p=pw.value,uname=(un.value||'').trim().toLowerCase();
- if(!V){if(uname.length<3){le.textContent='Username needs at least 3 characters.';return}
+ if(lm=='create'){
+  if(uname.length<3){le.textContent='Username needs at least 3 characters.';return}
   if(weak(p)){le.textContent='Too weak: 10+ chars with letters, numbers and a symbol.';return}
   if(p!==pw2.value){le.textContent='Passcodes do not match.';return}
-  let salt=crypto.getRandomValues(new Uint8Array(16));V={salt:b64(salt),u:1};K=await key(uname+':'+p,salt);
+  let k='nt:'+await uid(uname);
+  if(localStorage.getItem(k)){le.textContent='That username already exists on this phone. Pick another, or tap I already have a user.';return}
+  let salt=crypto.getRandomValues(new Uint8Array(16));V={salt:b64(salt),u:1};UK=k;K=await key(uname+':'+p,salt);
   S={v:3,pr:{24:84.08,22:75.68,21:71.3,18:61.38},gold:[],jod:0,sar:0,cc:0,exp:[],hist:[]};await persist()}
- else{try{K=await key(V.u?uname+':'+p:p,ub(V.salt));S=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(V.iv)},K,ub(V.d))))}
-  catch(e){localStorage.setItem('nf',fails+1);le.textContent=V.u?'Wrong username or passcode.':'Wrong passcode.';return}}
+ else{
+  let tries=[];
+  if(uname){let k='nt:'+await uid(uname),t=localStorage.getItem(k);if(t)tries.push([k,JSON.parse(t)])}
+  {let t=localStorage.getItem('nt');if(t)tries.push(['nt',JSON.parse(t)])}
+  if(!tries.length){le.textContent='No such user on this phone. Tap Create new user.';return}
+  let ok=false;
+  for(const [k,rec] of tries){try{let kk=await key(rec.u?uname+':'+p:p,ub(rec.salt));S=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(rec.iv)},kk,ub(rec.d))));K=kk;V=rec;UK=k;ok=true;break}catch(e){}}
+  if(!ok){localStorage.setItem('nf',fails+1);le.textContent='Wrong username or passcode.';return}}
  if(S.v!=3){let o=S,ja=(o.cash||[]).find(x=>x.s>0&&!x.cur),sa=(o.cash||[]).find(x=>x.cur=='SAR'),cd=(o.cash||[]).find(x=>x.s<0);
   S={v:3,pr:o.pr||{24:84.08,22:75.68,21:71.3,18:61.38},gold:o.gold||[],jod:ja?r3(ja.a):0,sar:sa?r3(sa.a):0,cc:cd?r3(cd.a):0,lim:o.lim||0,bud:o.bud||0,goal:o.goal||0,exp:[],hist:o.hist||[],bk:o.bk,bkt:o.bkt};await persist()}
  S.hist=S.hist||[];
@@ -150,7 +168,9 @@ async function changeLogin(){let nu=(cu.value||'').trim().toLowerCase(),np=cp.va
  if(nu.length<3){cm.className='neg';cm.textContent='Username needs at least 3 characters. Nothing changed.';return}
  if(weak(np)){cm.className='neg';cm.textContent='Passcode too weak: 10+ chars with letters, numbers and a symbol. Nothing changed.';return}
  if(np!==cp2.value){cm.className='neg';cm.textContent='Passcodes do not match. Nothing changed.';return}
- let salt=crypto.getRandomValues(new Uint8Array(16));K=await key(nu+':'+np,salt);V={salt:b64(salt),u:1};await persist();
+ let nk='nt:'+await uid(nu);
+ if(nk!=UK&&localStorage.getItem(nk)){cm.className='neg';cm.textContent='That username is already used on this phone. Nothing changed.';return}
+ let salt=crypto.getRandomValues(new Uint8Array(16)),old=UK;K=await key(nu+':'+np,salt);V={salt:b64(salt),u:1};UK=nk;await persist();if(old!=nk)localStorage.removeItem(old);
  cu.value=cp.value=cp2.value='';cm.className='pos';cm.textContent='Done. Use the new username and passcode next time. Tap Save backup now.'}
 function arm(){clearTimeout(idle);idle=setTimeout(()=>location.reload(),120000)}
 ['click','keydown','touchstart'].forEach(e=>addEventListener(e,()=>K&&arm()));
@@ -168,12 +188,12 @@ const fd=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',
 const tm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 const fdt=t=>fd(t)+', '+tm(t);
 const dk=t=>new Date(t).toDateString();
-const bar=p=>`<div class="bar ${p>=100?'r':p>=80?'w':''}"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div>`;
+const bar=p=>`<div class="bar s ${p>=100?'r':p>=80?'w':''}"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div>`;
 const apply=u=>{S.jod=r3(S.jod+u.jod);S.sar=r3(S.sar+u.sar);S.cc=r3(S.cc+u.cc)};
-function legend(it){let t=it.reduce((a,x)=>a+Math.max(0,x.v),0);return it.filter(x=>x.v>0).map(x=>`<div class="kv"><span><em class="dot" style="background:${x.c}"></em>${x.l}</span><span class="v">${f(x.v)} \u00b7 ${(x.v/t*100).toFixed(0)}%</span></div>`).join('')}
-function stack(it){let t=it.reduce((a,x)=>a+Math.max(0,x.v),0);if(t<=0)return '<small>Nothing to chart yet</small>';return `<div class="stack">${it.filter(x=>x.v>0).map(x=>`<i style="width:${x.v/t*100}%;background:${x.c}"></i>`).join('')}</div>`+legend(it)}
+function legend(it){let t=it.reduce((a,x)=>a+Math.max(0,x.v),0);return it.filter(x=>x.v>0).map(x=>`<div class="kv"><span><em class="dot" style="background:${x.c}"></em>${x.l}</span><span class="s">${f(x.v)} \u00b7 ${(x.v/t*100).toFixed(0)}%</span></div>`).join('')}
+function stack(it){let t=it.reduce((a,x)=>a+Math.max(0,x.v),0);if(t<=0)return '<small>Nothing to chart yet</small>';return `<div class="stack s">${it.filter(x=>x.v>0).map(x=>`<i style="width:${x.v/t*100}%;background:${x.c}"></i>`).join('')}</div>`+legend(it)}
 function donut(it){let t=it.reduce((a,x)=>a+x.v,0);if(t<=0)return '';let r=40,C=2*Math.PI*r,o=0;
- return `<svg viewBox="0 0 100 100" width="150" height="150" style="transform:rotate(-90deg)">`+it.map(x=>{let l=x.v/t*C,s=`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${x.c}" stroke-width="16" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-o}"/>`;o+=l;return s}).join('')+`</svg>`}
+ return `<svg class="s" viewBox="0 0 100 100" width="150" height="150" style="transform:rotate(-90deg)">`+it.map(x=>{let l=x.v/t*C,s=`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${x.c}" stroke-width="16" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-o}"/>`;o+=l;return s}).join('')+`</svg>`}
 function tab(t){document.body.className=document.body.className.replace(/tab-\w+/g,'').trim();document.body.classList.add('tab-'+t);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));localStorage.setItem('tab',t);scrollTo(0,0)}
 function tog(){document.body.classList.toggle('hide');localStorage.setItem('hide',document.body.classList.contains('hide')?1:0)}
 function snap(n){S.hist=S.hist||[];let l=S.hist[S.hist.length-1],ch=false;
@@ -182,7 +202,7 @@ function snap(n){S.hist=S.hist||[];let l=S.hist[S.hist.length-1],ch=false;
 function draw(){
  let g=S.gold.reduce((a,h)=>a+gv(h),0),c=S.jod+S.sar*R.other.SAR,n=g+c-S.cc;
  today.textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- net.textContent=f(n);net.className='big'+(n<0?' neg':'');
+ net.textContent=f(n);net.className='big s'+(n<0?' neg':'');
  sg.textContent=f(g);sc.textContent=f(c);scc.textContent=(S.cc?'\u2212':'')+f(S.cc);p24.value=S.pr[24];p21.value=S.pr[21];p18.value=S.pr[18];
  pinfo.textContent=S.t?'Prices updated '+S.t:'';
  bk.textContent=S.bk?'Last backup: '+S.bk:'No backup yet - tap Save backup';
@@ -193,52 +213,52 @@ function draw(){
  snap(n);
  let wk=null,cut=Date.now()-7*864e5;S.hist.forEach(h=>{if(h[0]<=cut)wk=h});
  chg.textContent=wk?`${n-wk[1]>=0?'+':'\u2212'}${f(Math.abs(n-wk[1]))} vs last week`:'Change vs last week appears after 7 days';
- chg.className=wk&&n-wk[1]<0?'neg':'pos';
- alloc.innerHTML=stack([{l:'Gold',v:g,c:COL[2]},{l:'Ettihad JOD',v:S.jod,c:COL[0]},{l:'SAR card',v:S.sar*R.other.SAR,c:COL[1]}])+(S.cc?`<div class="kv"><span><em class="dot" style="background:#f87171"></em>Credit card owed</span><span class="v neg">\u2212${f(S.cc)}</span></div>`:'');
+ chg.className=wk?((n-wk[1]<0?'neg':'pos')+' s'):'';
+ alloc.innerHTML=stack([{l:'Gold',v:g,c:COL[2]},{l:'Ettihad JOD',v:S.jod,c:COL[0]},{l:'SAR card',v:S.sar*R.other.SAR,c:COL[1]}])+(S.cc?`<div class="kv"><span><em class="dot" style="background:#f87171"></em>Credit card owed</span><span class="neg s">\u2212${f(S.cc)}</span></div>`:'');
  let hs=S.hist.slice(-90);
  if(hs.length>1){let lo=Math.min(...hs.map(h=>h[1])),hi=Math.max(...hs.map(h=>h[1])),rg=(hi-lo)||1,pts=hs.map((h,i)=>(i/(hs.length-1)*300).toFixed(1)+','+(62-(h[1]-lo)/rg*58).toFixed(1)).join(' ');
-  chart.innerHTML=`<svg viewBox="0 0 300 70" width="100%" height="110" preserveAspectRatio="none"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ade80" stop-opacity=".35"/><stop offset="1" stop-color="#4ade80" stop-opacity="0"/></linearGradient></defs><polygon points="${pts} 300,66 0,66" fill="url(#gr)"/><polyline fill="none" stroke="#4ade80" stroke-width="2" points="${pts}"/></svg><div class="kv"><span>${fd(hs[0][0])}</span><span>${fd(hs[hs.length-1][0])}</span></div><div class="kv"><span>Low ${f(lo)}</span><span>High ${f(hi)}</span></div>`}
+  chart.innerHTML=`<svg class="s" viewBox="0 0 300 70" width="100%" height="110" preserveAspectRatio="none"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ade80" stop-opacity=".35"/><stop offset="1" stop-color="#4ade80" stop-opacity="0"/></linearGradient></defs><polygon points="${pts} 300,66 0,66" fill="url(#gr)"/><polyline fill="none" stroke="#4ade80" stroke-width="2" points="${pts}"/></svg><div class="kv"><span>${fd(hs[0][0])}</span><span>${fd(hs[hs.length-1][0])}</span></div><div class="kv"><span class="s">Low ${f(lo)}</span><span class="s">High ${f(hi)}</span></div>`}
  else chart.innerHTML='<small>The trend line appears from your second day of use. First point: '+(hs[0]?fd(hs[0][0]):'today')+'</small>';
- goalbar.innerHTML=S.goal?bar(n/S.goal*100)+`<small>${f(n)} of ${f(S.goal)} (${Math.max(0,Math.min(100,n/S.goal*100)).toFixed(0)}%)</small>`:'<small>Set a savings goal below</small>';
+ goalbar.innerHTML=S.goal?bar(n/S.goal*100)+`<small class="s">${f(n)} of ${f(S.goal)} (${Math.max(0,Math.min(100,n/S.goal*100)).toFixed(0)}%)</small>`:'<small>Set a savings goal below</small>';
  let lastE=S.exp.length?S.exp[S.exp.length-1].ts:null;
- acct.innerHTML=`<div class="item"><span class="n">&#127974; Ettihad (JOD)</span><span class="v" onclick="edit('jod')">${f(S.jod)}</span></div>`+
-  `<div class="item"><span class="n">&#128179; SAR card<small class="pos">about ${f(S.sar*R.other.SAR)} JOD</small></span><span class="v" onclick="edit('sar')">${f(S.sar)} SAR</span></div>`+
-  `<div class="item"><span class="n">&#128179; Credit card (you owe)</span><span class="v neg" onclick="edit('cc')">${S.cc?'\u2212':''}${f(S.cc)}</span></div>`+(lastE?`<small>Last change: ${fdt(lastE)}</small>`:'');
+ acct.innerHTML=`<div class="item"><span class="n">&#127974; Ettihad (JOD)</span><span class="v s" onclick="edit('jod')">${f(S.jod)}</span></div>`+
+  `<div class="item"><span class="n">&#128179; SAR card<small class="pos s">about ${f(S.sar*R.other.SAR)} JOD</small></span><span class="v s" onclick="edit('sar')">${f(S.sar)} SAR</span></div>`+
+  `<div class="item"><span class="n">&#128179; Credit card (you owe)</span><span class="v neg s" onclick="edit('cc')">${S.cc?'\u2212':''}${f(S.cc)}</span></div>`+(lastE?`<small>Last change: ${fdt(lastE)}</small>`:'');
  let used=S.cc;
- cardInfo.innerHTML=S.lim?`<div class="kv"><span>Used</span><b>${f(used)} of ${f(S.lim)}</b></div>`+bar(used/S.lim*100)+`<div class="kv"><span>Available</span><b class="pos">${f(S.lim-used)}</b></div>`+(S.cb!=null?(Math.abs(S.lim-S.cb-used)<0.05?'<small class="pos">Matches your bank</small>':`<small class="neg">Bank says ${f(S.cb)} available. The app differs by ${f(Math.abs(S.lim-S.cb-used))}</small>`):''):'<small>Set your card limit under Update balances</small>';
+ cardInfo.innerHTML=S.lim?`<div class="kv"><span>Used</span><b class="s">${f(used)} of ${f(S.lim)}</b></div>`+bar(used/S.lim*100)+`<div class="kv"><span>Available</span><b class="pos s">${f(S.lim-used)}</b></div>`+(S.cb!=null?(Math.abs(S.lim-S.cb-used)<0.05?'<small class="pos">Matches your bank</small>':`<small class="neg s">Bank says ${f(S.cb)} available. The app differs by ${f(Math.abs(S.lim-S.cb-used))}</small>`):''):'<small>Set your card limit under Update balances</small>';
  mt.textContent='This month - '+new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'});
  let mx=S.exp.filter(e=>inM(e)&&spend(e)),tot=mx.reduce((a,e)=>a+e.a,0);
- bt.innerHTML=S.bud?`<div class="kv"><span>Spent this month</span><b>${f(tot)} / ${f(S.bud)}</b></div>`+bar(tot/S.bud*100)+`<small>${tot>S.bud?'Over budget by '+f(tot-S.bud):f(S.bud-tot)+' left'+(tot>=S.bud*.8?' - careful, over 80%':'')}</small>`:`<small>Spent this month: ${f(tot)}. Set a budget below.</small>`;
+ bt.innerHTML=S.bud?`<div class="kv"><span>Spent this month</span><b class="s">${f(tot)} / ${f(S.bud)}</b></div>`+bar(tot/S.bud*100)+`<small class="s">${tot>S.bud?'Over budget by '+f(tot-S.bud):f(S.bud-tot)+' left'+(tot>=S.bud*.8?' - careful, over 80%':'')}</small>`:`<small>Spent this month: <span class="s">${f(tot)}</span>. Set a budget below.</small>`;
  let dn=new Date().getDate(),dv=Array(dn).fill(0);mx.forEach(e=>{let d=(e.ts?new Date(e.ts):new Date()).getDate();if(d<=dn)dv[d-1]+=e.a});let mxv=Math.max(...dv,0.01),mi=dv.indexOf(Math.max(...dv));
- daily.innerHTML=tot?`<svg viewBox="0 0 300 70" width="100%" height="100" preserveAspectRatio="none"><line x1="0" y1="62" x2="300" y2="62" stroke="#2a3547"/>${dv.map((v,i)=>`<rect x="${(i*300/dn+1).toFixed(1)}" y="${(62-v/mxv*58).toFixed(1)}" width="${Math.max(1,300/dn-2).toFixed(1)}" height="${(v/mxv*58).toFixed(1)}" rx="1.5" fill="${i==mi?'#fbbf24':'#60a5fa'}"/>`).join('')}</svg><div class="kv"><span>Day 1</span><span>Day ${Math.ceil(dn/2)}</span><span>Day ${dn}</span></div><div class="kv"><span>Daily average</span><span class="v">${f(tot/dn)}</span></div><div class="kv"><span>Highest day (day ${mi+1})</span><span class="v">${f(dv[mi])}</span></div>`:'<small>The graph appears after your first spending this month</small>';
+ daily.innerHTML=tot?`<svg class="s" viewBox="0 0 300 70" width="100%" height="100" preserveAspectRatio="none"><line x1="0" y1="62" x2="300" y2="62" stroke="#2a3547"/>${dv.map((v,i)=>`<rect x="${(i*300/dn+1).toFixed(1)}" y="${(62-v/mxv*58).toFixed(1)}" width="${Math.max(1,300/dn-2).toFixed(1)}" height="${(v/mxv*58).toFixed(1)}" rx="1.5" fill="${i==mi?'#fbbf24':'#60a5fa'}"/>`).join('')}</svg><div class="kv"><span>Day 1</span><span>Day ${Math.ceil(dn/2)}</span><span>Day ${dn}</span></div><div class="kv"><span>Daily average</span><span class="s">${f(tot/dn)}</span></div><div class="kv"><span>Highest day (day ${mi+1})</span><span class="s">${f(dv[mi])}</span></div>`:'<small>The graph appears after your first spending this month</small>';
  let cs={};mx.forEach(e=>{let k=e.c||cat(e.m);cs[k]=(cs[k]||0)+e.a});
  let ci=Object.entries(cs).sort((a,b)=>b[1]-a[1]).map(([k,v],i)=>({l:k,v,c:COL[i%COL.length]}));
  ctg.innerHTML=ci.length?`<div style="text-align:center">${donut(ci)}</div>`+legend(ci):'<small>No spending this month yet</small>';
  let pd=['cc','sar','jod'].map((k,i)=>({l:LB[k],v:mx.filter(e=>e.k==k).reduce((a,e)=>a+e.a,0),c:COL[i]}));
  paid.innerHTML=tot?stack(pd):'<small>No spending this month yet</small>';
  let fx=mx.filter(e=>e.fc),fs=fx.reduce((a,e)=>a+e.a,0);
- fxr.innerHTML=fx.length?`<div class="kv"><span>Spent abroad</span><b>${f(fs)}</b></div>`:'<small>No foreign spending this month</small>';
+ fxr.innerHTML=fx.length?`<div class="kv"><span>Spent abroad</span><b class="s">${f(fs)}</b></div>`:'<small>No foreign spending this month</small>';
  let si=-1;S.exp.forEach((e,i)=>{if(e.k=='i'&&/^Salary/.test(e.m))si=i});
  if(si<0)sal.innerHTML='<small>Paste your salary text to see this</small>';
  else{let s0=S.exp[si],pays=S.exp.slice(si+1).filter(e=>e.k=='pay').reduce((a,e)=>a+e.a,0);
-  sal.innerHTML=`<div class="kv"><span>Salary</span><b class="pos">+${f(s0.a)}</b></div><div class="kv"><span>Card paid since</span><b class="neg">\u2212${f(pays)}</b></div><div class="kv"><span>Left from salary</span><b>${f(s0.a-pays)}</b></div><small>${fdt(s0.ts)}</small>`}
+  sal.innerHTML=`<div class="kv"><span>Salary</span><b class="pos s">+${f(s0.a)}</b></div><div class="kv"><span>Card paid since</span><b class="neg s">\u2212${f(pays)}</b></div><div class="kv"><span>Left from salary</span><b class="s">${f(s0.a-pays)}</b></div><small>${fdt(s0.ts)}</small>`}
  if(document.activeElement!==bud)bud.value=S.bud||'';if(document.activeElement!==goal)goal.value=S.goal||'';
  if(![ubj,ubs,ubc,ubl].includes(document.activeElement)){ubj.value=S.jod;ubs.value=S.sar;ubl.value=S.lim||'';ubc.value=S.lim?r3(S.lim-S.cc):'';ubc.dataset.p=ubc.value}
- gstack.innerHTML=S.gold.length?stack(S.gold.map((h,i)=>({l:h.n+' \u00d7 '+h.q,v:gv(h),c:COL[i%COL.length]}))):'';
- gt.innerHTML=S.gold.map((h,i)=>{let pl=h.cost?gv(h)-h.cost:null;return `<div class="item"><span class="n">${h.n}${pl!=null?`<small class="${pl>=0?'pos':'neg'}">Cost ${f(h.cost)} \u00b7 ${pl>=0?'+':'\u2212'}${f(Math.abs(pl))}</small>`:''}</span><span class="q">\u00d7 ${h.q}</span><span class="v">${f(gv(h))}</span><a onclick="S.gold.splice(${i},1);save()">\u2715</a></div>`}).join('')||'<small>No gold added yet</small>';
+ gstack.innerHTML=S.gold.length?stack(S.gold.map((h,i)=>({l:h.n+' <span class="s">\u00d7 '+h.q+'</span>',v:gv(h),c:COL[i%COL.length]}))):'';
+ gt.innerHTML=S.gold.map((h,i)=>{let pl=h.cost?gv(h)-h.cost:null;return `<div class="item"><span class="n">${h.n}${pl!=null?`<small class="${pl>=0?'pos':'neg'} s">Cost ${f(h.cost)} \u00b7 ${pl>=0?'+':'\u2212'}${f(Math.abs(pl))}</small>`:''}</span><span class="q s">\u00d7 ${h.q}</span><span class="v s">${f(gv(h))}</span><a onclick="S.gold.splice(${i},1);save()">\u2715</a></div>`}).join('')||'<small>No gold added yet</small>';
  let q=(flt.value||'').toLowerCase(),dsum={},last='',html='';
  S.exp.forEach(e=>{if(spend(e)&&e.ts)dsum[dk(e.ts)]=(dsum[dk(e.ts)]||0)+e.a});
  S.exp.map((e,i)=>({e,i})).reverse().filter(o=>!q||(o.e.m+' '+(o.e.ts?fdt(o.e.ts):'')+' '+(o.e.t||LB[o.e.k]||'')+' '+(spend(o.e)?o.e.c||cat(o.e.m):'')).toLowerCase().includes(q)).slice(0,80).forEach(o=>{
   let e=o.e,s=sgn(e),k=e.ts?dk(e.ts):'';
-  if(k!=last){last=k;html+=`<div class="dh"><span>${e.ts?new Date(e.ts).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'Earlier'}</span><span class="v">${dsum[k]?'spent '+f(dsum[k]):''}</span></div>`}
-  html+=`<div class="item"><span class="n">${e.m}<small>${e.ts?tm(e.ts)+' \u00b7 ':''}${e.t||LB[e.k]||''}${spend(e)?' \u00b7 '+(e.c||cat(e.m)):''}${e.bt?' \u00b7 bank time '+e.bt:''}</small></span><span class="v ${s[1]}">${s[0]}${f(e.a)}</span><a onclick="delExp(${o.i})">\u2715</a></div>`});
+  if(k!=last){last=k;html+=`<div class="dh"><span>${e.ts?new Date(e.ts).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'Earlier'}</span><span class="s">${dsum[k]?'spent '+f(dsum[k]):''}</span></div>`}
+  html+=`<div class="item"><span class="n"><span class="s">${e.m}</span><small>${e.ts?tm(e.ts)+' \u00b7 ':''}${e.t||LB[e.k]||''}${spend(e)?' \u00b7 '+(e.c||cat(e.m)):''}${e.bt?' \u00b7 bank time '+e.bt:''}</small></span><span class="v s ${s[1]}">${s[0]}${f(e.a)}</span><a onclick="delExp(${o.i})">\u2715</a></div>`});
  et.innerHTML=html||'<small>No activity yet</small>';
 }
 function edit(w){const N={jod:'Ettihad (JOD)',sar:'SAR card (SAR)',cc:'Credit card owed (JOD)'};
  let v=prompt('Real balance for '+N[w]+':',S[w]);if(v===null)return;v=r3(+v);if(isNaN(v)||v<0)return;let d=r3(v-S[w]);if(!d)return;
  let u={jod:0,sar:0,cc:0};u[w]=d;apply(u);
  S.exp.push({id:'x'+Date.now(),k:'x',a:Math.abs(d),sg:d>0?1:-1,u,ts:Date.now(),m:'Balance set: '+N[w]+' = '+f(v),d:now(),t:N[w]});save()}
-function saveBal(){const say=(m,bad)=>{ubm.className=bad?'neg':'pos';ubm.textContent=m};
+function saveBal(){const say=(m,bad)=>{ubm.className=(bad?'neg':'pos')+' s';ubm.textContent=m};
  let nj=ubj.value===''?S.jod:r3(+ubj.value),ns=ubs.value===''?S.sar:r3(+ubs.value),nl=ubl.value===''?(S.lim||0):r3(+ubl.value),ncc=S.cc,av=null;
  if([nj,ns,nl].some(x=>isNaN(x)||x<0)){say('Numbers only, please. Nothing changed.',1);return}
  if(ubc.value!==''&&ubc.value!==ubc.dataset.p){av=r3(+ubc.value);if(isNaN(av)||av<0){say('Numbers only, please. Nothing changed.',1);return}
@@ -249,7 +269,7 @@ function saveBal(){const say=(m,bad)=>{ubm.className=bad?'neg':'pos';ubm.textCon
  [['jod',nj,'Ettihad (JOD)'],['sar',ns,'SAR card (SAR)'],['cc',ncc,'Credit card owed (JOD)']].forEach(([k,v,n])=>{let d=r3(v-S[k]);if(d){let u={jod:0,sar:0,cc:0};u[k]=d;apply(u);S.exp.push({id:'x'+Date.now()+k,k:'x',a:Math.abs(d),sg:d>0?1:-1,u,ts:Date.now(),m:'Balance set: '+n+' = '+f(v),d:now(),t:n});ch.push(n)}});
  save();say(ch.length?'Saved: '+ch.join(', ')+'.':'Saved. No balance changed.')}
 function mvLab(){let c1=mvf.value=='sar'?'SAR':'JOD',c2=mvt.value=='sar'?'SAR':'JOD';mvl1.textContent='Amount leaving ('+c1+')';mvl2.textContent='Amount arriving ('+c2+')'}
-function moveMoney(){const say=(m,bad)=>{mvm.className=bad?'neg':'pos';mvm.textContent=m};
+function moveMoney(){const say=(m,bad)=>{mvm.className=(bad?'neg':'pos')+' s';mvm.textContent=m};
  let a=mvf.value,b=mvt.value,o=r3(+mvo.value),i=r3(+mvi.value),ca=a=='sar'?'SAR':'JOD',cb=b=='sar'?'SAR':'JOD',est=false;
  const NM={jod:'Ettihad JOD',sar:'SAR card',cc:'Credit card'};
  if(a==b){say('Choose two different accounts. Nothing changed.',1);return}
@@ -292,7 +312,7 @@ function parse(t){
  if(bm){bal=+bm[1].replace(/,/g,'');bcu=(bm[2]||(/JOD|SAR|USD|AED/i.exec(bm[0])||[''])[0]).toUpperCase()}
  return{k,amt,cur,m:mer,d,bal,bcu,tr:/cliq|\u062d\u0648\u0627\u0644\u0629/i.test(a)}}
 function add(t){let p=parse(t);
- const say=(m,bad)=>{pr.className=bad?'neg':'pos';pr.textContent=m};
+ const say=(m,bad)=>{pr.className=(bad?'neg':'pos')+' s';pr.textContent=m};
  if(!p){say('Not recognised, so nothing was changed.',1);return false}
  if((p.k=='jod'||p.k=='i'||p.k=='pay')&&p.cur!='JOD'){say('Expected JOD in this text, so nothing was changed.',1);return false}
  let id=t.replace(/\s+/g,' ').trim();
@@ -318,11 +338,11 @@ function delExp(i){undo(S.exp[i]);S.exp.splice(i,1);save()}
 function clr(){if(!S.exp.length)return;if(!confirm('Delete ALL activity and put every balance back as it was before these entries?'))return;
  for(let i=S.exp.length-1;i>=0;i--)undo(S.exp[i]);S.exp=[];S.cb=null;save()}
 function parseAdd(){if(add(msg.value))msg.value=''}
-async function exp(){S.bk=new Date().toLocaleString('en-GB');S.bkt=Date.now();await persist();draw();let n='notes-backup-'+new Date().toISOString().slice(0,10)+'.json',t=localStorage.getItem('nt'),fl=new File([t],n,{type:'application/json'});
+async function exp(){S.bk=new Date().toLocaleString('en-GB');S.bkt=Date.now();await persist();draw();let n='notes-backup-'+new Date().toISOString().slice(0,10)+'.json',t=localStorage.getItem(UK),fl=new File([t],n,{type:'application/json'});
  if(navigator.canShare&&navigator.canShare({files:[fl]})){try{await navigator.share({files:[fl]});return}catch(e){if(e.name=='AbortError')return}}
  let a=document.createElement('a');a.href=URL.createObjectURL(fl);a.download=n;a.click()}
 rf.onchange=async()=>{let fl=rf.files[0];if(!fl)return;try{let t=await fl.text(),j=JSON.parse(t);if(!j.salt||!j.iv||!j.d)throw 0;
- if(V&&!confirm('Replace the data on this phone with this backup?')){rf.value='';return}
+ if(localStorage.getItem('nt')&&!confirm('This puts the backup account on this phone and replaces the older single account if there is one. Other users are not touched. Continue?')){rf.value='';return}
  localStorage.setItem('nt',t);localStorage.setItem('nf',0);location.reload()}catch(e){alert('This is not a valid backup file.');rf.value=''}};
 if(localStorage.getItem('hide')=='1')document.body.classList.add('hide');
 tab(localStorage.getItem('tab')||'home');mvLab();
